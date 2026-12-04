@@ -17,6 +17,7 @@ import Toast from '../../components/ui/Toast.jsx';
 import TopBar from '../../components/ui/TopBar.jsx';
 import Waves from '../../components/ui/Waves.jsx';
 import { CAP_COLORS } from '../../components/ui/caps.js';
+import DevDataPanel from './DevDataPanel.jsx';
 
 const PHASES = [
   { id: null, label: 'Sin etapa' },
@@ -92,6 +93,8 @@ export default function UiKitPage() {
           title="Piezas de interfaz"
           subtitle="Referencia de cada componente. Cambia la etapa para ver el acento."
         />
+
+        <DevDataPanel onMessage={showToast} />
 
         <div
           role="group"

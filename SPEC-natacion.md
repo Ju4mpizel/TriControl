@@ -87,6 +87,7 @@ categories       { id, eventId, name, gender?, ageMin?, ageMax?,
 waves            { id, eventId, name, categoryIds: [], order,
                    defaultCapColor,     // ej. 'Amarillo'
                    countdownSeconds,    // 3 | 5 | 10
+                   scheduledStartAt?,   // ms, hora programada de largada (opcional)
                    status: 'idle' | 'countdown' | 'running' | 'stopped' | 'finished',
                    attempt }            // empieza en 1
 participants     { id, firstName, lastName, gender?, birthYear?, club? }
@@ -103,6 +104,8 @@ timingEvents     { id, eventId, waveId, attempt, registrationId?,
                    voided: false, voidedBy?, voidedAt?, voidReason?,
                    meta? }              // datos extra (ej. valores corregidos)
 ```
+
+**Hora de largada:** `scheduledStartAt` es solo la hora **programada** (la que se muestra en J3). La hora **real** de largada sale del `WAVE_STARTED` válido del intento actual y nunca se guarda en la oleada.
 
 **Tipos de `timingEvents`:**
 `WAVE_COUNTDOWN_STARTED`, `WAVE_COUNTDOWN_CANCELLED`, `WAVE_STARTED`, `WAVE_STOPPED`, `WAVE_RESUMED`, `WAVE_RESTARTED`, `LAP`, `SWIM_EXIT`, `STATUS_CHANGED`, `CORRECTION`.

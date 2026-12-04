@@ -1,0 +1,81 @@
+/**
+ * Reglas de integridad de inscripciones y carriles (SPEC §4, "Restricciones").
+ * Funciones puras: reciben lo que ya está guardado y dicen si el cambio se puede hacer.
+ *
+ * @typedef {{ ok: true } | { ok: false, code: string, message: string }} Check
+ */
+
+const OK = /** @type {const} */ ({ ok: true });
+
+/**
+ * Normaliza un dorsal para comparar: sin espacios. "015" y "15" son distintos a propósito,
+ * porque el dorsal es lo que lleva impreso el nadador.
+ * @param {string} bib
+ * @returns {string}
+ */
+export const normalizeBib = (bib) => String(bib ?? '').trim();
+
+/**
+ * El dorsal debe ser único dentro del evento.
+ *
+ * @param {{ id: string, eventId: string, bib: string }[]} registrations Inscripciones existentes.
+ * @param {{ id?: string, eventId: string, bib: string }} candidate La que se quiere guardar.
+ * @returns {Check}
+ */
+export function checkBibAvailable(registrations, candidate) {
+  const bib = normalizeBib(candidate.bib);
+  if (!bib) return { ok: false, code: 'BIB_EMPTY', message: 'Falta el dorsal.' };
+  const clash = registrations.find(
+    (r) => r.eventId === candidate.eventId && normalizeBib(r.bib) === bib && r.id !== candidate.id,
+  );
+  return clash
+    ? { ok: false, code: 'BIB_TAKEN', message: `El dorsal ${bib} ya está en uso en este evento.` }
+    : OK;
+}
+
+/**
+ * Asignar un nadador a un carril: carril válido, nadador sin otro carril en la oleada
+ * y carril con lugar.
+ *
+ * @param {{ registrationId: string, lane: number }[]} waveAssignments Asignaciones de la oleada.
+ * @param {{ registrationId: string, lane: number }} candidate
+ * @param {{ lanes: number, maxPerLane: number }} limits
+ * @returns {Check}
+ */
+export function checkLaneAssignment(waveAssignments, candidate, { lanes, maxPerLane }) {
+  const { registrationId, lane } = candidate;
+  if (!Number.isInteger(lane) || lane < 1 || lane > lanes) {
+    return { ok: false, code: 'LANE_INVALID', message: `El carril debe estar entre 1 y ${lanes}.` };
+  }
+  const current = waveAssignments.find((a) => a.registrationId === registrationId);
+  if (current) {
+    return {
+      ok: false,
+      code: 'ALREADY_ASSIGNED',
+      message: `Este nadador ya está en el carril ${current.lane}.`,
+    };
+  }
+  const inLane = waveAssignments.filter((a) => a.lane === lane).length;
+  if (inLane >= maxPerLane) {
+    return {
+      ok: false,
+      code: 'LANE_FULL',
+      message: `El carril ${lane} ya tiene ${maxPerLane} nadadores.`,
+    };
+  }
+  return OK;
+}
+
+/**
+ * Límites de carril de una oleada que puede mezclar categorías: se toma el más estricto.
+ *
+ * @param {{ lanes: number, maxPerLane: number }[]} categories Categorías de la oleada.
+ * @returns {{ lanes: number, maxPerLane: number }}
+ */
+export function laneLimitsFor(categories) {
+  if (!categories.length) return { lanes: 0, maxPerLane: 0 };
+  return {
+    lanes: Math.min(...categories.map((c) => c.lanes)),
+    maxPerLane: Math.min(...categories.map((c) => c.maxPerLane)),
+  };
+}

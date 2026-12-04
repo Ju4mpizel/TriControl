@@ -1,0 +1,53 @@
+import Dexie from 'dexie';
+
+/**
+ * Esquema local (SPEC §4). Solo se declaran las claves y los índices; el resto de
+ * los campos se guarda igual. Todas las tablas usan `id` string (UUID) y
+ * `createdAt` / `updatedAt` en ms.
+ *
+ * @typedef {{ id: string, name: string, email: string, globalRole: 'admin' | 'user', createdAt: number, updatedAt: number }} User
+ * @typedef {{ id: string, name: string, date: string, location: string, status: 'draft' | 'scheduled' | 'live' | 'finished', createdAt: number, updatedAt: number }} TriEvent
+ * @typedef {{ id: string, eventId: string, userId: string, role: 'judge' | 'head_judge', createdAt: number, updatedAt: number }} EventStaff
+ * @typedef {{ id: string, eventId: string, name: string, gender?: string, ageMin?: number, ageMax?: number, swimType: 'pool' | 'open_water', swimDistance: number, poolLength: number, lanes: number, maxPerLane: number, minLengthSeconds: number, createdAt: number, updatedAt: number }} Category
+ * @typedef {{ id: string, eventId: string, name: string, categoryIds: string[], order: number, defaultCapColor: string, countdownSeconds: 3 | 5 | 10, scheduledStartAt?: number, status: 'idle' | 'countdown' | 'running' | 'stopped' | 'finished', attempt: number, createdAt: number, updatedAt: number }} Wave
+ * @typedef {{ id: string, firstName: string, lastName: string, gender?: string, birthYear?: number, club?: string, createdAt: number, updatedAt: number }} Participant
+ * @typedef {'registered' | 'present' | 'absent' | 'swimming' | 'out' | 'dns' | 'dnf' | 'dsq'} RegistrationStatus
+ * @typedef {{ id: string, eventId: string, participantId: string, categoryId: string, waveId: string, bib: string, capColor?: string, status: RegistrationStatus, statusReason?: string, createdAt: number, updatedAt: number }} Registration
+ * @typedef {{ id: string, waveId: string, lane: number, registrationId: string, judgeId: string, createdAt: number, updatedAt: number }} LaneAssignment
+ * @typedef {{ id: string, eventId: string, waveId: string, attempt: number, registrationId?: string, type: string, lapNumber?: number, capturedAt: number, judgeId: string, deviceId: string, voided: boolean, voidedBy?: string, voidedAt?: number, voidReason?: string, meta?: object, createdAt: number, updatedAt: number }} TimingEvent
+ * @typedef {{ key: string, value: unknown }} MetaEntry
+ *
+ * `Wave.scheduledStartAt` (ms) es la hora programada de largada. La hora real sale del
+ * `WAVE_STARTED` del intento actual y nunca se guarda en la oleada.
+ */
+
+export const db = new Dexie('tricontrol');
+
+db.version(1).stores({
+  users: 'id, &email',
+  events: 'id, date, status',
+  eventStaff: 'id, eventId, userId, &[eventId+userId]',
+  categories: 'id, eventId',
+  waves: 'id, eventId, [eventId+order]',
+  participants: 'id, lastName',
+  // El índice único [eventId+bib] es la última barrera contra dorsales repetidos.
+  registrations: 'id, eventId, waveId, participantId, categoryId, &[eventId+bib]',
+  // Un nadador solo puede estar en un carril por oleada.
+  laneAssignments: 'id, waveId, judgeId, [waveId+lane], &[waveId+registrationId]',
+  timingEvents: 'id, eventId, waveId, [waveId+attempt], registrationId, capturedAt',
+  // Marcas internas de la app, por ejemplo si están cargados los datos de prueba.
+  meta: 'key',
+});
+
+/** Tablas con datos del dominio (todas menos `meta`). */
+export const DATA_TABLES = [
+  'users',
+  'events',
+  'eventStaff',
+  'categories',
+  'waves',
+  'participants',
+  'registrations',
+  'laneAssignments',
+  'timingEvents',
+];
