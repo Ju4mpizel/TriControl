@@ -8,6 +8,27 @@ Para abrir la demo de referencia: `pnpm dlx serve docs/demo`.
 
 ---
 
+## Estado
+
+⬜ Pendiente · ⏳ En curso · ✅ Hecho
+
+| Paso | Qué | Estado |
+|---|---|---|
+| 1 | Proyecto base y piezas de interfaz | ⬜ Pendiente |
+| 2 | Datos locales y datos de prueba | ⬜ Pendiente |
+| 3 | Lógica de tiempos | ⬜ Pendiente |
+| 4 | Login, eventos, etapa y oleada (J1, J2, J3) | ⬜ Pendiente |
+| 5 | Mi carril con gorros (J5) | ⬜ Pendiente |
+| 6 | Largada (J6) | ⬜ Pendiente |
+| 7 | Cronómetro (J7) | ⬜ Pendiente |
+| 8 | Podio (J9) | ⬜ Pendiente |
+| 9 | Participantes y ficha (J8) | ⬜ Pendiente |
+| 10 | Llamado de lista (J4) | ⬜ Pendiente |
+| 11 | Administración (A1–A5) | ⬜ Pendiente |
+| 12 | Pulido y prueba real | ⬜ Pendiente |
+
+---
+
 ## Paso 0 · Preparar la carpeta (lo haces tú)
 
 ```bash
@@ -26,7 +47,7 @@ Luego abre Claude Code en esa carpeta.
 **Vas a ver:** una página `/ui` con todas las piezas de la app (botones, tarjetas, gorros, reloj grande, olas, avisos), en oscuro, con un selector para cambiar el acento entre natación, ciclismo y running.
 
 **Mensaje para Claude Code:**
-> Lee CLAUDE.md, SPEC-natacion.md y docs/PASOS.md, y recorre la demo en docs/demo/index.html. Haz el paso 1: proyecto Vite + React + Tailwind + React Router + Motion + Zustand + PWA + Vitest + ESLint/Prettier, con las fuentes de @fontsource y el tema del CLAUDE.md (`--acc` según `data-phase` en `<html>`).
+> Lee CLAUDE.md, SPEC-natacion.md y PLAN.md, y recorre la demo en docs/demo/index.html. Haz el paso 1: proyecto Vite + React + Tailwind + React Router + Motion + Zustand + PWA + Vitest + ESLint/Prettier, con las fuentes de @fontsource y el tema del CLAUDE.md (`--acc` según `data-phase` en `<html>`).
 > Crea en `components/ui/` las piezas que usa la demo, con el mismo aspecto y animaciones: Button (primario, blanco, fantasma, emergencia; 44 y 52 px; se hunde al tocarlo), Card, Tag, Pill de estado, TopBar, TabBar inferior, Sheet (panel de confirmación desde abajo), Toast, CapIcon (gorro de color), CapPalette (11 colores + "+"), BigClock (mm:ss.d), Waves (olas animadas), LoginDecor (círculos + ícono tri.png) y EmptyState.
 > Haz una página `/ui` que las muestre todas, con un selector de etapa para ver el cambio de color. Antes de programar, explícame en 5 líneas qué voy a ver.
 

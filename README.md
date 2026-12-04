@@ -3,7 +3,7 @@
 Control y cronometraje de triatlón para jueces. V1: natación en piscina, todo local en el dispositivo.
 
 - **Qué construimos:** `SPEC-natacion.md`
-- **En qué orden y con qué mensajes:** `docs/PASOS.md`
+- **En qué orden y con qué mensajes:** `PLAN.md`
 - **Reglas para Claude Code:** `CLAUDE.md`
 - **Demo de referencia (diseño y flujo):** `docs/demo/index.html` → `pnpm dlx serve docs/demo`
 

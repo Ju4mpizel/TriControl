@@ -4,7 +4,7 @@ App para que los jueces de un triatlón cronometren a los competidores desde sus
 
 ## Antes de cualquier tarea
 
-1. Lee `SPEC-natacion.md` (qué construir) y `docs/PASOS.md` (en qué orden).
+1. Lee `SPEC-natacion.md` (qué construir) y `PLAN.md` (en qué orden).
 2. Abre la demo `docs/demo/index.html` (`pnpm dlx serve docs/demo`). **Es la referencia visual y de flujo de toda la app.** Las pantallas deben verse y comportarse como ella, salvo que el SPEC diga otra cosa.
 3. **Antes de programar un paso, describe en 5 líneas qué verá el usuario en pantalla al terminarlo y espera su aprobación.**
 4. Haz un paso a la vez. No adelantes pantallas de pasos siguientes.
@@ -41,9 +41,9 @@ Un paso está terminado cuando `pnpm lint`, `pnpm test` y `pnpm build` pasan sin
 ## Estructura
 
 ```
+PLAN.md                 orden de construcción, prompts y tabla de estado
 docs/
-├─ demo/                demo HTML de referencia (no se modifica)
-└─ PASOS.md             orden de construcción y prompts
+└─ demo/                demo HTML de referencia (no se modifica)
 src/
 ├─ app/                 router, layout, providers, tema por etapa
 ├─ features/
@@ -112,6 +112,7 @@ Deben sentirse rápidas y útiles, nunca lentas ni decorativas en exceso:
 
 ## Git
 
-- Rama `main`. Un commit por paso de `docs/PASOS.md`, con el mensaje que indica ese paso.
+- Rama `main`. Un commit por paso de `PLAN.md`, con el mensaje que indica ese paso.
 - No hagas commit sin que el usuario lo apruebe.
 - Al terminar un paso, marca sus casillas en `SPEC-natacion.md`.
+- Al empezar un paso, márcalo ⏳ en PLAN.md; al terminarlo y hacer commit, márcalo ✅.

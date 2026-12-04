@@ -2,7 +2,7 @@
 
 Versión 0.2 · diciembre 2026 · todo local (Dexie), sin backend.
 
-Referencia visual y de flujo: `docs/demo/index.html`. Orden de trabajo: `docs/PASOS.md`.
+Referencia visual y de flujo: `docs/demo/index.html`. Orden de trabajo: `PLAN.md`.
 
 ## 1. Objetivo
 
@@ -232,7 +232,7 @@ Todo con tests en Vitest.
 
 ## 8. Orden de construcción
 
-El detalle, con el mensaje para Claude Code de cada paso, está en `docs/PASOS.md`. Resumen:
+El detalle, con el mensaje para Claude Code de cada paso, está en `PLAN.md`. Resumen:
 
 1. Proyecto base y piezas de interfaz (con una página `/ui` para verlas).
 2. `data/db.js`, `data/repo/*` y `seed.js` con un evento de prueba completo.
