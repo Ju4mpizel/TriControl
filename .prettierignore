@@ -1,0 +1,5 @@
+*.md
+docs/
+dist/
+dev-dist/
+pnpm-lock.yaml

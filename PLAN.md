@@ -14,7 +14,7 @@ Para abrir la demo de referencia: `pnpm dlx serve docs/demo`.
 
 | Paso | Qué | Estado |
 |---|---|---|
-| 1 | Proyecto base y piezas de interfaz | ⬜ Pendiente |
+| 1 | Proyecto base y piezas de interfaz | ✅ Hecho |
 | 2 | Datos locales y datos de prueba | ⬜ Pendiente |
 | 3 | Lógica de tiempos | ⬜ Pendiente |
 | 4 | Login, eventos, etapa y oleada (J1, J2, J3) | ⬜ Pendiente |
