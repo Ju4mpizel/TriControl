@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TriControl · Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de juez de cancha: sobria, directa, sin adornos
+   IDEA: un cronómetro de mano digital: negro, una cifra enorme, un solo color de etapa
+   PICTURE: el propio teléfono funcionando al centro
+   COLOUR and TYPE: negro, blanco y azul natación; Space Grotesk para dorsales, Inter para texto y cifras
+   LAYOUT: teléfono de 390 px al centro con una nota al costado; en el celular ocupa toda la pantalla */
+:root{color-scheme:dark;--bg:#0A0A0B;--s:#141416;--s2:#1C1C1F;--b:#232326;--mut:#9B9BA1;--ink:#FAFAFA;--acc:#4F8CFF}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#000;color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.38;cursor:not-allowed}
+.wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;gap:56px;padding:24px;flex-wrap:wrap}
+.aside{max-width:300px;color:var(--mut);font-size:15px}
+.aside h1{font:600 40px/1.05 'Space Grotesk',sans-serif;color:var(--ink);margin:0 0 14px;text-wrap:balance}
+.aside ol{padding-left:18px;margin:16px 0}.aside li{margin:6px 0}
+.aside .btn{margin-top:8px}
+.phone{width:390px;height:844px;background:var(--bg);border-radius:44px;border:1px solid #26262a;box-shadow:0 30px 90px rgba(0,0,0,.7);display:flex;flex-direction:column;overflow:hidden;position:relative}
+@media(max-width:520px){.wrap{padding:0;display:block}.aside{display:none}.phone{width:100%;height:100vh;height:100dvh;border-radius:0;border:0}}
+.scr{flex:1;overflow-y:auto;padding:22px 16px 12px;display:flex;flex-direction:column;gap:14px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--b);padding:6px 8px 10px}
+.tabs[hidden]{display:none}
+.tab{position:relative;height:56px;border:0;background:none;color:var(--mut);font-size:11px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px}
+.tab[aria-current=page]{color:var(--ink)}.tab[aria-current=page] svg{color:var(--acc)}
+.badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:#000;font-size:11px;font-weight:700;line-height:18px}
+.eb{font-size:12px;font-weight:600;color:var(--acc)}
+.h{font:600 28px/1.1 'Space Grotesk',sans-serif;margin:2px 0}
+.h2{font:600 20px/1.2 'Space Grotesk',sans-serif;margin:0}
+.sub{font-size:13px;color:var(--mut)}
+.card{background:var(--s);border:1px solid var(--b);border-radius:20px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--s);border:1px solid var(--b);font-size:12px;color:var(--mut);white-space:nowrap;flex:none}
+.dot{width:8px;height:8px;border-radius:4px;background:var(--acc);flex:none}
+.row{display:flex;align-items:center;gap:12px}
+.sp{justify-content:space-between}
+.btn{min-height:52px;border-radius:16px;border:0;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 18px}
+.pri{background:var(--acc);color:#000}.wht{background:var(--ink);color:#000}
+.gh{background:var(--s);border:1px solid var(--b);color:var(--ink);font-weight:500;font-size:15px}
+.num{font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+.tn{font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font-size:clamp(54px,16vw,62px);font-weight:600;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big small{font-size:.45em;color:var(--mut);letter-spacing:0}
+.lanes{display:flex;gap:6px}
+.lanes button{flex:1;height:44px;border-radius:14px;border:1px solid var(--b);background:var(--s);color:var(--ink);font-size:16px;font-weight:600}
+.lanes button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#000;opacity:1}
+.search{display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:var(--s);border:1px solid var(--b);color:var(--mut)}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--ink);font:16px Inter,sans-serif}
+.search input::placeholder{color:#8A8A90}
+.list{display:flex;flex-direction:column;gap:6px}
+.person{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;border-radius:16px;border:1px solid var(--b);background:var(--s);color:var(--ink);width:100%;text-align:left;font-size:14px}
+.person b{width:44px;font:700 18px 'Space Grotesk',sans-serif}
+.person span{flex:1}
+.person.taken{background:none;border-style:dashed;border-color:#2A2A2E;color:#8A8A90}
+.person.taken b{font-weight:600}
+.chk{width:26px;height:26px;border-radius:13px;border:1.5px solid #4A4A50;flex:none;display:flex;align-items:center;justify-content:center}
+.person[aria-pressed=true] .chk{background:var(--acc);border-color:var(--acc);color:#000}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lane{padding:10px 14px;border-radius:16px;background:var(--s);border:1px solid var(--b);display:flex;flex-direction:column;gap:4px;font-size:13px}
+.lane.me{border-color:var(--acc)}
+.warn{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;border:1px dashed #4A4A50;font-size:13px;color:#C9C9CE;background:none;width:100%;text-align:left}
+.warn b{font:700 18px 'Space Grotesk',sans-serif;color:var(--acc)}
+.hold{position:relative;width:176px;height:176px;border-radius:50%;border:0;background:var(--acc);color:#000;user-select:none;-webkit-user-select:none;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:8px auto 0}
+.hold strong{font:700 28px 'Space Grotesk',sans-serif}.hold em{font-style:normal;font-size:12px;font-weight:600}
+.hold svg{position:absolute;inset:-9px;width:194px;height:194px;transform:rotate(-90deg);pointer-events:none}
+.hold circle{fill:none;stroke:var(--ink);stroke-width:4;stroke-linecap:round;stroke-dasharray:578;stroke-dashoffset:578}
+.hold.on circle{transition:stroke-dashoffset 1s linear;stroke-dashoffset:0}
+@media(prefers-reduced-motion:reduce){.hold.on circle{transition:none}.toast{transition:none}}
+.sw{display:flex;align-items:center;gap:12px;padding:9px 10px 9px 14px}
+.sw .num.bib{width:50px;font-size:24px;font-weight:700}
+.sw .mid{flex:1;display:flex;flex-direction:column;gap:7px}
+.segs{display:flex;gap:3px}.segs i{flex:1;height:4px;border-radius:2px;background:#2A2A2E}.segs i.on{background:var(--acc)}
+.st{font-size:12px;font-weight:600}
+.act{width:76px;height:52px;flex:none;border-radius:16px;border:0;font-weight:700}
+.act.l{background:var(--acc);color:#000;font-size:18px}.act.x{background:var(--ink);color:#000;font-size:14px}
+.tm{width:76px;text-align:right;font:600 19px 'Space Grotesk',sans-serif;color:var(--acc);font-variant-numeric:tabular-nums;flex:none}
+.spd{height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--b);background:var(--s2);color:var(--ink);font-size:12px;font-weight:600}
+.spd[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink)}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;min-height:230px}
+.pc{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pc .n{font-size:13px;font-weight:500;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:44px;height:44px;border-radius:22px;background:var(--s2);border:1px solid #2A2A2E;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px}
+.blk{width:100%;border-radius:16px 16px 6px 6px;background:var(--s2);border:1px solid #2A2A2E;display:flex;justify-content:center;padding-top:8px;font:700 28px 'Space Grotesk',sans-serif}
+.blk.g{background:var(--acc);border-color:var(--acc);color:#000;font-size:36px}
+.res{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:14px;background:var(--s);font-size:14px}
+.res .p{width:20px;color:var(--mut);font-size:13px}
+.res .bb{width:36px;font:600 15px 'Space Grotesk',sans-serif}
+.res .bb.me{color:var(--acc)}
+.res .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res .gp{font-size:12px;color:var(--mut)}
+.res .t{width:58px;text-align:right;font-weight:600}
+.empty{padding:28px 16px;text-align:center;color:var(--mut);font-size:14px;border:1px dashed #2A2A2E;border-radius:16px}
+.toast{position:absolute;left:12px;right:12px;top:12px;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--ink);color:#000;font-size:13px;font-weight:500;box-shadow:0 12px 30px rgba(0,0,0,.5);transform:translateY(-140%);transition:transform .25s ease}
+.toast.show{transform:none}
+.toast .dot{background:#000}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mut)}
+.field input{height:52px;padding:0 14px;border-radius:14px;background:var(--s);border:1px solid var(--b);color:var(--ink);font:16px Inter,sans-serif;outline:0}
+.field input:focus{border-color:var(--ink)}
+.logo{width:56px;height:56px;border-radius:18px;background:var(--ink);color:#000;display:flex;align-items:center;justify-content:center;font:700 18px 'Space Grotesk',sans-serif}
+.sep{display:flex;align-items:center;gap:10px;font-size:12px;color:#8A8A90}.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--b)}
+.ev{display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:var(--s);border:1px solid var(--b);color:var(--ink);text-align:left;width:100%;font-size:14px}
+.ev:disabled{opacity:.5}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--ink);color:#000;white-space:nowrap}
+.tag.o{background:none;border:1px solid var(--b);color:var(--mut)}
+.ph{display:flex;align-items:center;gap:16px;padding:18px;border-radius:22px;border:1px solid var(--b);background:var(--s);color:var(--ink);text-align:left;width:100%;min-height:96px}
+.ph .ico{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#000;flex:none}
+.ph strong{display:block;font:600 20px 'Space Grotesk',sans-serif}
+.ph:disabled{opacity:1;cursor:not-allowed}.ph:disabled .ico{opacity:.45}.ph:disabled strong{color:#8A8A90}
+.bk{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 6px;margin:-8px 0 -6px -6px;border:0;border-radius:12px;background:none;color:var(--mut);font-size:13px}
+/* decoración y movimiento */
+.phone::before{content:"";position:absolute;inset:-30% -30% auto auto;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,var(--acc),transparent 65%);opacity:.14;pointer-events:none;transition:background .5s}
+.phone::before{z-index:0}
+.scr,.tabs{position:relative;z-index:1}
+.rings{position:absolute;left:0;right:0;bottom:0;height:260px;pointer-events:none;z-index:0;overflow:hidden}
+.rings i{position:absolute;border-radius:50%}
+.rings .r1{width:340px;height:340px;left:-150px;bottom:-200px;border:1px solid rgba(250,250,250,.10)}
+.rings .r2{width:220px;height:220px;left:-90px;bottom:-140px;border:1px solid rgba(79,140,255,.45)}
+.rings .r3{width:180px;height:180px;right:-70px;bottom:-110px;border:1px solid rgba(250,250,250,.08)}
+.rings .d1{width:10px;height:10px;left:150px;bottom:64px;background:#4F8CFF}
+.rings .d2{width:7px;height:7px;left:178px;bottom:40px;background:#FACC15}
+.rings .d3{width:5px;height:5px;left:198px;bottom:22px;background:#4ADE80}
+.rings .r2,.rings .r1{animation:breathe 6s ease-in-out infinite alternate}
+@keyframes breathe{to{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){.rings i{animation:none!important}}
+.tri{position:absolute;top:28px;right:22px;width:112px;height:112px;opacity:.9;pointer-events:none;z-index:0;animation:in .6s ease-out}
+.deco{position:absolute;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;z-index:0;opacity:.55}
+.deco.bike{top:34px;right:-14px;width:150px;stroke:#FACC15}
+.deco.run{right:20px;bottom:104px;width:74px;stroke:#4ADE80}
+.deco .wh{transform-box:fill-box;transform-origin:center;animation:spin 2.4s linear infinite}
+.deco .bod{animation:bob .5s ease-in-out infinite alternate}
+.deco .spd{opacity:.6;animation:dash 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bob{to{transform:translateY(-4px)}}
+@keyframes dash{50%{opacity:.15}}
+@media(prefers-reduced-motion:reduce){.deco *{animation:none!important}}
+.waves{position:absolute;left:0;right:0;bottom:0;height:46px;pointer-events:none;overflow:hidden;opacity:.22}
+.waves svg{width:200%;height:100%;display:block;fill:var(--acc);animation:drift 9s linear infinite paused}
+.waves .w2{opacity:.5}
+.waves.go svg,.waves.lg svg{animation-play-state:running}
+.waves.go svg{animation-duration:3.5s}
+.waves.lg{position:absolute;left:0;right:0;bottom:0;height:120px;opacity:.18;z-index:0}
+.waves.lg svg{fill:#4F8CFF}
+.card>*:not(.waves){position:relative}
+@keyframes drift{to{transform:translateX(-50%)}}
+.segs i{transition:background .2s}
+.segs i.new{animation:fill .35s ease-out;transform-origin:left}
+@keyframes fill{from{transform:scaleX(0)}}
+.sw.hit{animation:hit .45s ease-out}
+@keyframes hit{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 60%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+.pod.rise .blk{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}
+.pod.rise .pc:nth-child(1) .blk{animation-delay:.15s}.pod.rise .pc:nth-child(3) .blk{animation-delay:.3s}
+@keyframes rise{from{transform:scaleY(0)}}
+.scr.in{animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.act:active,.btn:active,.ph:active,.person:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.waves svg,.segs i.new,.sw.hit,.pod.rise .blk,.scr.in{animation:none!important}}
+.prow{display:flex;flex-direction:column;gap:10px}
+.prow.open{padding:8px;margin:0 -8px;border-radius:20px;background:var(--s2)}
+.capb{width:52px;height:52px;flex:none;border-radius:16px;border:1px solid var(--b);background:var(--s);display:flex;align-items:center;justify-content:center}
+.prow.open .capb{border-color:var(--ink)}
+.pal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.swb{position:relative;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.18);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink);font-size:20px;font-weight:500}
+.swb[aria-checked=true],.swb[data-on]{outline:2px solid var(--ink);outline-offset:2px}
+.swb.cust{background:conic-gradient(#EF4444,#FACC15,#22C55E,#38BDF8,#8B5CF6,#EF4444);color:#000}
+.swb.cust input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.capcol{display:flex;flex-direction:column;align-items:center;gap:0;width:50px;flex:none}
+.capcol .bib{width:auto!important;line-height:1}
+:root{--red:#F87171}
+.btn.stop{background:var(--red);color:#000}
+.cdwrap{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:4px}
+.cdn{font:700 120px/1 'Space Grotesk',sans-serif;color:var(--acc);font-variant-numeric:tabular-nums;animation:pulse 1s ease-out infinite}
+@keyframes pulse{0%{transform:scale(1.15);opacity:.6}30%{transform:scale(1);opacity:1}}
+.dlg{position:absolute;inset:0;z-index:8;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;padding:12px}
+.sheet{width:100%;background:var(--s);border:1px solid var(--b);border-radius:24px;padding:20px;animation:in .2s ease-out}
+@media(prefers-reduced-motion:reduce){.cdn{animation:none}}
+.note{font-size:12px;color:#8A8A90;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="aside">
+    <h1>Natación, de punta a punta</h1>
+    <p>Demo del flujo del juez en TriControl. Todo pasa en este teléfono:</p>
+    <ol>
+      <li>Inicia sesión como <strong>juez principal</strong> o <strong>juez de carril</strong>.</li>
+      <li>Elige el evento y la etapa <strong>Natación</strong>.</li>
+      <li>Elige tus nadadores en <strong>Carril</strong>.</li>
+      <li>En <strong>Largada</strong>, mantén el botón 1 segundo (solo juez principal).</li>
+      <li>En <strong>Cronómetro</strong>, toca +1 por cada largo y luego Salida.</li>
+      <li>Mira el <strong>Podio</strong>: los otros carriles llegan solos.</li>
+    </ol>
+    <p>Usa ×10 para no esperar 4 minutos reales.</p>
+    <button class="btn gh" data-act="reset">Reiniciar demo</button>
+  </div>
+  <div class="phone" id="phone">
+    <div class="toast" id="toast" role="status" aria-live="polite"><span class="dot"></span><span id="toastT"></span></div>
+    <main class="scr" id="scr"></main>
+    <div id="dlg"></div>
+    <nav class="tabs" id="tabs" aria-label="Secciones"></nav>
+  </div>
+</div>
+<script>
+{
+const TOTAL = 6;
+const ic = {
+  back: '<path d="M15 18l-6-6 6-6"/>',
+  lane: '<path d="M4 4v16M20 4v16M12 4v3M12 10v4M12 17v3"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+  trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  check: '<path d="M5 12l5 5L20 7"/>',
+  sync: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  swim: '<circle cx="17" cy="6" r="2"/><path d="M5 13l4-4 3 2 3-2M2 18c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/>',
+  bike: '<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8l4 8M13 5h3"/>',
+  run: '<circle cx="15" cy="4" r="2"/><path d="M9 21l3-6 3 2v5M6 11l3-3 4 1 2 3 3 1"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  out: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>'
+};
+const svg = (k, s = 20, w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
+
+const POOL = [['015','Lucía Pérez'],['028','Sergio Ramos'],['036','Diego Herrera'],['042','María Fernández'],['051','Elena Santos'],['063','Pablo Quiroga'],['077','Rodrigo Ayala']];
+const JUDGES = {1:'Ana Mendoza',2:'Marco Torrez',4:'Paola Rivas',5:'Luis Choque',6:'Vania Soria'};
+const OTHERS = [
+  ['007','Andrea Vargas',1,245],['011','Tomás Gutiérrez',1,262],['019','Paula Ibáñez',1,301],['024','Martín Salazar',1,233],['031','Natalia Flores',1,279],
+  ['022','Carlos Rojas',2,243],['033','Gabriela Mamani',2,288],['038','Jorge Céspedes',2,257],['044','Daniela Ortiz',2,315],['047','Ricardo Peña',2,270],
+  ['055','Fernanda Aguilar',4,251],['058','Luis Camacho',4,296],['061','Mariana Rocha',4,238],['066','Hugo Vaca',4,322],
+  ['069','Sara Montaño',5,266],['072','Andrés Pinto',5,249],['074','Lorena Suárez',5,305],['080','Iván Romero',5,281],
+  ['083','Carla Antezana',6,293],['086','Diego Prado',6,258],['089','Silvia Justiniano',6,341]
+];
+const bikeSvg = '<svg class="deco bike" viewBox="0 0 130 84" aria-hidden="true"><g class="wh"><circle cx="26" cy="58" r="21"/><path d="M26 37v42M5 58h42M11 43l30 30M11 73l30-30"/></g><g class="wh"><circle cx="104" cy="58" r="21"/><path d="M104 37v42M83 58h42M89 43l30 30M89 73l30-30"/></g><path d="M26 58L50 26h34l20 32M50 26l18 32H26M84 26l-4-12h12M44 20h14"/></svg>';
+const runSvg = '<svg class="deco run" viewBox="0 0 96 110" aria-hidden="true"><g class="bod"><circle cx="58" cy="14" r="9"/><path d="M54 26L44 58M52 34l16 10 10-6M52 34L36 42l-8-8M44 58l18 16-2 24M44 58L32 80l-18 4"/></g><path class="spd" d="M6 40h14M2 54h18M8 68h12"/></svg>';
+const waveSvg = '<svg viewBox="0 0 800 60" preserveAspectRatio="none"><path d="M0 30 Q50 10 100 30 T200 30 T300 30 T400 30 T500 30 T600 30 T700 30 T800 30 V60 H0Z"/><path class="w2" d="M0 38 Q50 22 100 38 T200 38 T300 38 T400 38 T500 38 T600 38 T700 38 T800 38 V60 H0Z"/></svg>';
+const PHASES = [['swim','Natación','#4F8CFF','Piscina 50 m · 300 m · 6 largos',true],['bike','Ciclismo','#FACC15','Circuito 2,5 km · 4 vueltas',false],['run','Running','#4ADE80','Circuito 1 km · 2 vueltas',false]];
+const nameOf = (bib) => (POOL.find(p => p[0] === bib) || OTHERS.find(p => p[0] === bib))[1];
+
+let S;
+const fresh = () => ({ screen: 'login', role: null, user: '', phase: null, lane: 3, sel: new Set(['015','028','042']), caps: { '015': 'Amarillo', '028': 'Amarillo', '042': 'Amarillo' }, capOpen: null, lapT: {}, cd: null, cdLen: 5, stopped: false, dialog: null, restarts: 0, q: '', vt: 0, started: false, speed: 1, laps: {}, done: {}, hist: [], arrived: [], last: null });
+S = fresh();
+
+const fmt = (ms, tenths) => {
+  const t = Math.max(0, ms), s = Math.floor(t / 1000);
+  const base = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  return tenths ? base + '.' + Math.floor((t % 1000) / 100) : base;
+};
+const results = () => {
+  const mine = Object.keys(S.done).map(b => ({ bib: b, ms: S.done[b], me: true }));
+  const oth = S.arrived.map(b => ({ bib: b, ms: OTHERS.find(o => o[0] === b)[3] * 1000, me: false }));
+  return mine.concat(oth).sort((a, b) => a.ms - b.ms);
+};
+const placeOf = (bib) => results().findIndex(r => r.bib === bib) + 1;
+
+const scr = document.getElementById('scr');
+const tabsEl = document.getElementById('tabs');
+const toastEl = document.getElementById('toast');
+const toastT = document.getElementById('toastT');
+let toastTimer;
+const toast = (msg) => { toastT.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600); };
+
+function header(eb, title, sub, right) {
+  return `<div class="row sp" style="align-items:flex-start"><div><div class="eb">${eb}</div><h2 class="h">${title}</h2><div class="sub">${sub}</div></div>${right || ''}</div>`;
+}
+
+const CAPS = [['Blanco','#F4F4F5'],['Amarillo','#FACC15'],['Naranja','#FB923C'],['Rojo','#EF4444'],['Rosa','#F472B6'],['Verde','#22C55E'],['Celeste','#38BDF8'],['Azul','#2563EB'],['Morado','#8B5CF6'],['Negro','#18181B'],['Plata','#A1A1AA']];
+const capHex = (v) => (CAPS.find(c => c[0] === v) || [v, v])[1];
+const capName = (v) => CAPS.some(c => c[0] === v) ? v : 'personalizado';
+const capIcon = (v, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16.5a9 9 0 0 1 18 0v1a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="${capHex(v)}" stroke="rgba(255,255,255,.4)" stroke-width="1"/><path d="M7.5 11c1.3-1.4 2.8-2.1 4.5-2.2" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+function palette(b) {
+  const cur = S.caps[b];
+  const custom = !CAPS.some(c => c[0] === cur);
+  return `<div class="pal" role="radiogroup" aria-label="Color de gorro del dorsal ${b}">${CAPS.map(([n, h]) => `<button class="swb" role="radio" aria-checked="${cur === n}" aria-label="${n}" data-act="cap" data-b="${b}" data-c="${n}" style="background:${h}"></button>`).join('')}
+    <label class="swb cust" aria-label="Otro color" ${custom ? 'data-on="1"' : ''} style="${custom ? `background:${cur}` : ''}"><input type="color" data-capc="${b}" value="${custom ? cur : '#FACC15'}">${custom ? '' : '+'}</label></div>
+    <div class="sub" style="font-size:12px;padding:0 2px">Gorro: <strong style="color:var(--ink)">${capName(cur)}</strong> · toca un color</div>`;
+}
+
+function personList() {
+  const q = S.q.trim().toLowerCase();
+  const match = (b, n) => !q || b.includes(q) || n.toLowerCase().includes(q);
+  const full = S.sel.size >= 5, locked = S.started;
+  const free = POOL.filter(([b, n]) => match(b, n)).map(([b, n]) => {
+    const on = S.sel.has(b);
+    const btn = `<button class="person" data-act="pick" data-b="${b}" aria-pressed="${on}" ${(!on && full) || locked ? 'disabled' : ''}><b>${b}</b><span>${n}</span><span class="chk" style="flex:none">${on ? svg('check', 14, 3) : ''}</span></button>`;
+    if (!on) return btn;
+    const open = S.capOpen === b;
+    return `<div class="prow${open ? ' open' : ''}"><div class="row" style="gap:6px">${btn}<button class="capb" data-act="capopen" data-b="${b}" aria-expanded="${open}" aria-label="Color de gorro de ${n}: ${capName(S.caps[b])}" ${locked ? 'disabled' : ''}>${capIcon(S.caps[b], 26)}</button></div>${open ? palette(b) : ''}</div>`;
+  });
+  const taken = OTHERS.filter(([b, n]) => match(b, n)).map(([b, n, l]) => `<div class="person taken"><b>${b}</b><span>${n}</span><small>Carril ${l} · ${JUDGES[l].split(' ')[0]}</small></div>`);
+  const all = free.concat(taken);
+  return all.length ? all.join('') : `<div class="empty">Nadie coincide con “${q.replace(/[<>&"]/g, '')}”.</div>`;
+}
+
+function vLogin() {
+  return `<div class="rings" aria-hidden="true"><i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="d1"></i><i class="d2"></i><i class="d3"></i></div><img class="tri" src="tri.png" alt="" aria-hidden="true"><div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:8px 4px;position:relative">
+    <div class="logo" aria-hidden="true">${svg('swim', 30, 2.2)}</div>
+    <div><h2 class="h" style="font-size:40px">TriControl</h2><div class="sub" style="font-size:15px;margin-top:4px">Ingresa con tu cuenta de juez.</div></div>
+    <form id="login" style="display:flex;flex-direction:column;gap:12px">
+      <label class="field">Correo<input id="em" type="email" autocomplete="username" placeholder="tu@correo.com"></label>
+      <label class="field">Contraseña<input id="pw" type="password" autocomplete="current-password" placeholder="••••••••"></label>
+      <button class="btn wht" type="submit">Ingresar</button>
+    </form>
+    <div class="sep">Cuentas de prueba</div>
+    <div class="grid2">
+      <button class="btn gh" data-act="as" data-r="head" style="flex-direction:column;gap:0;padding:10px"><span>Juez principal</span><small class="sub">Ana Mendoza</small></button>
+      <button class="btn gh" data-act="as" data-r="judge" style="flex-direction:column;gap:0;padding:10px"><span>Juez de carril</span><small class="sub">Carla Ríos</small></button>
+    </div>
+    <div class="note">En la app real esto es Supabase Auth. Aquí cualquier correo entra como juez.</div>
+  </div>`;
+}
+
+function vEventos() {
+  const roleTag = S.role === 'head' ? 'Juez principal' : 'Juez';
+  return `<div class="row sp"><div><div class="sub">Hola,</div><h2 class="h">${S.user}</h2></div><button class="btn gh" data-act="logout" aria-label="Cerrar sesión" style="width:44px;min-height:44px;padding:0;border-radius:22px">${svg('out', 18)}</button></div>
+  <div class="sub" style="margin-top:6px">Tus eventos</div>
+  <button class="ev" data-act="go" data-s="etapa">
+    <div class="row sp"><span class="tag">Hoy · 07:00</span><span class="tag o">${roleTag}</span></div>
+    <div><div style="font:600 20px 'Space Grotesk',sans-serif">Triatlón Departamental</div><div class="sub">Cochabamba · Súper Sprint, Sprint, Infantil B</div></div>
+    <div class="row sp sub"><span>27 inscritos en Oleada 1</span><span style="color:var(--ink);font-weight:600">Entrar ›</span></div>
+  </button>
+  <button class="ev" disabled>
+    <div class="row sp"><span class="tag o">Sáb 19 dic</span><span class="tag o">Juez</span></div>
+    <div><div style="font:600 20px 'Space Grotesk',sans-serif">Copa Valle Sprint</div><div class="sub">Programado · se abre el día del evento</div></div>
+  </button>
+  <div class="note" style="margin-top:auto">Datos de ejemplo</div>`;
+}
+
+function vEtapa() {
+  const cards = PHASES.map(([id, name, col, det, on]) => `<button class="ph" data-act="phase" data-p="${id}" ${on ? '' : 'disabled'}>
+      <span class="ico" style="background:${col}">${svg(id, 28)}</span>
+      <span style="flex:1"><strong>${name}</strong><span class="sub">${on ? det : 'Próximamente'}</span></span>
+      ${on ? '<span style="font-size:22px">›</span>' : ''}</button>`).join('');
+  return `<button class="bk" data-act="go" data-s="eventos">${svg('back', 18)}Eventos</button>
+  ${header('Triatlón Departamental', '¿Dónde vas a estar?', 'Elige la etapa que vas a controlar. La app toma su color.')}
+  <div class="list" style="gap:10px">${cards}</div>
+  <div class="note" style="margin-top:auto">Las transiciones T1 y T2 se calculan solas con las marcas de salida y llegada.</div>`;
+}
+
+function vCarril() {
+  const n = S.sel.size;
+  return (S.started ? '' : `<button class="bk" data-act="go" data-s="etapa">${svg('back', 18)}Etapa</button>`) + header('Natación · Oleada 1', 'Mi carril', S.started ? 'La oleada ya largó: tu carril quedó fijo.' : 'Elige a quién vas a cronometrar. Máximo 5.') +
+  `<div class="lanes" role="group" aria-label="Carril">${[1,2,3,4,5,6].map(l => l === S.lane
+      ? `<button aria-pressed="true">${l}</button>`
+      : `<button aria-pressed="false" disabled aria-label="Carril ${l}, lo tiene ${JUDGES[l]}">${l}</button>`).join('')}</div>
+  <label class="search">${svg('search', 18)}<span class="sr">Buscar participante</span><input id="q" type="search" placeholder="Dorsal o nombre" value="${S.q}" autocomplete="off"></label>
+  <div class="row sp" style="font-size:13px"><span class="sub">Lista general · Súper Sprint</span><span class="tn" style="font-weight:600">${n}/5 en carril ${S.lane}</span></div>
+  <div class="list" id="plist">${personList()}</div>
+  <button class="btn pri" data-act="go" data-s="${S.started || S.role !== 'head' ? 'crono' : 'largada'}" ${n ? '' : 'disabled'} style="position:sticky;bottom:0;flex:none">${S.started ? 'Volver al cronómetro' : `Confirmar carril ${S.lane} · ${n}/5`}</button>
+  <div class="note">Datos de ejemplo</div>`;
+}
+
+function vLargada() {
+  const unassigned = POOL.filter(([b]) => !S.sel.has(b));
+  const lanes = [1,2,3,4,5,6].map(l => {
+    const me = l === S.lane;
+    const c = me ? S.sel.size : OTHERS.filter(o => o[2] === l).length;
+    return `<div class="lane ${me ? 'me' : ''}"><div class="row sp"><strong>Carril ${l}</strong><span class="tn">${c}/5</span></div><span class="sub" style="font-size:12px">${me ? 'Tú' : JUDGES[l]}</span></div>`;
+  }).join('');
+  const center = S.cd != null
+    ? `<div class="cdwrap"><div class="eb">Largada en</div><div class="cdn" data-cd="1">${S.cd}</div><button class="btn gh" data-act="cdcancel" style="min-width:200px">Cancelar largada</button></div>`
+    : S.started
+    ? `<div class="cdwrap"><div class="eb" style="${S.stopped ? 'color:var(--red)' : ''}">${S.stopped ? 'Detenida · reloj congelado' : 'En curso'}</div><div class="big" data-clk="1"></div>
+        ${S.stopped
+          ? `<div class="row" style="gap:8px;width:100%"><button class="btn pri" data-act="resume" style="flex:1">Reanudar</button><button class="btn gh" data-act="dlg" data-d="restart" style="flex:1">Reiniciar largada</button></div>`
+          : `<button class="btn stop" data-act="dlg" data-d="stop" style="width:100%">${svg('stop', 18)}Detener (emergencia)</button>`}
+        <button class="btn wht" data-act="go" data-s="crono" style="width:100%">Ir a mi carril (${S.lane})</button></div>`
+    : `<div class="row" style="justify-content:center;gap:6px" role="group" aria-label="Cuenta regresiva"><span class="sub" style="margin-right:4px">Cuenta regresiva</span>${[3, 5, 10].map(n => `<button class="spd" data-act="cdlen" data-v="${n}" aria-pressed="${S.cdLen === n}">${n} s</button>`).join('')}</div>
+       <button class="hold" id="hold" aria-label="Mantén presionado un segundo para iniciar la cuenta regresiva de la oleada 1"><svg viewBox="0 0 194 194"><circle cx="97" cy="97" r="92"/></svg><strong>LARGAR</strong><em>mantén 1 segundo</em></button>`;
+  return header('Juez principal', 'Oleada 1', 'Natación · Súper Sprint · 300 m', `<span class="pill"><span class="dot" style="background:#4ADE80"></span>6 jueces</span>`) +
+  `<div class="row card" style="padding:0 14px;min-height:48px;border-radius:14px;font-size:13px;color:var(--mut)">${svg('sync', 18)}<span style="flex:1">Relojes sincronizados</span><span class="tn" style="color:var(--ink)">± 40 ms</span></div>
+  <div class="grid2">${lanes}</div>
+  ${unassigned.length && !S.started ? `<button class="warn" data-act="go" data-s="carril"><b>${unassigned.length}</b><span style="flex:1">Sin carril: ${unassigned.map(u => u[0]).join(', ')}</span><span style="font-weight:600;color:var(--ink)">Asignar</span></button>` : ''}
+  ${center}
+  <div class="note" style="margin-top:auto">Siguiente: Oleada 2 · Sprint · 07:20</div>`;
+}
+
+function vCrono() {
+  const bibs = [...S.sel].sort();
+  const out = Object.keys(S.done).length;
+  const rows = bibs.map(b => {
+    const l = S.laps[b] || 0, fin = S.done[b] != null;
+    const segs = Array.from({ length: TOTAL }, (_, i) => `<i class="${i < l ? 'on' : ''}${S.flash === b && i === l - 1 ? ' new' : ''}"></i>`).join('');
+    let st = '', act = '';
+    if (fin) { st = `<span class="st" style="color:var(--mut);font-weight:400">Fuera del agua · ${placeOf(b)}.º · T1 en curso</span>`; act = `<span class="tm">${fmt(S.done[b], true)}</span>`; }
+    else if (l >= TOTAL) { st = `<span class="st">Completó · marca la salida</span>`; act = `<button class="act x" data-act="exit" data-b="${b}" ${S.stopped ? 'disabled' : ''}>Salida</button>`; }
+    else { if (l === TOTAL - 1) st = `<span class="st" style="color:var(--acc)">Último largo</span>`; act = `<button class="act l" data-act="lap" data-b="${b}" aria-label="Sumar un largo al dorsal ${b}" ${S.started && !S.stopped ? '' : 'disabled'}>+1</button>`; }
+    const lt = S.lapT[b] || [];
+    const split = lt.length ? fmt(lt[lt.length - 1] - (lt[lt.length - 2] || 0), true).replace(/^0/, '') : '';
+    if (!fin && l < TOTAL && l > 0 && l !== TOTAL - 1) st = `<span class="st tn" style="color:var(--mut);font-weight:400">Largo ${l} en ${split}</span>`;
+    return `<div class="sw card${S.flash === b ? ' hit' : ''}"><span class="capcol">${capIcon(S.caps[b] || 'Blanco', 22)}<span class="num bib">${b}</span></span><div class="mid"><div class="row sp" style="font-size:14px;gap:8px"><span style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nameOf(b)}</span><span class="tn sub" style="font-size:14px">${l}/${TOTAL}</span></div><div class="segs">${segs}</div>${st}</div>${act}</div>`;
+  }).join('');
+  return `<div class="row"><div style="flex:1"><h2 class="h2">Natación · Carril ${S.lane}</h2><div class="sub">Súper Sprint · 300 m · Piscina 50 m</div></div><span class="pill"><span class="dot" style="background:#4ADE80"></span>En línea</span></div>
+  <div class="card" style="padding:14px 18px;display:flex;flex-direction:column;gap:2px;position:relative;overflow:hidden">
+    <div class="waves ${S.started ? 'go' : ''}" aria-hidden="true">${waveSvg}</div>
+    <div class="row sp"><span class="eb row" style="gap:8px;${S.stopped ? 'color:var(--red)' : ''}"><span class="dot" style="${S.stopped ? 'background:var(--red)' : ''}"></span>${S.stopped ? 'Detenida por el juez principal' : S.cd != null ? 'Cuenta regresiva' : S.started ? 'Oleada 1 · en curso' : 'Esperando la largada'}</span>
+      <span class="row" style="gap:6px"><button class="spd" data-act="speed" data-v="1" aria-pressed="${S.speed === 1}">×1</button><button class="spd" data-act="speed" data-v="10" aria-pressed="${S.speed === 10}">×10</button></span></div>
+    ${S.cd != null ? `<div class="big" data-cd="1">${S.cd}</div>` : '<div class="big" data-clk="1"></div>'}
+    <div class="sub">${S.stopped ? 'Espera la indicación del juez principal. Los botones están bloqueados.' : S.started ? `${out} de ${bibs.length} fuera del agua · ${TOTAL} largos de 50 m` : (S.role === 'head' ? 'Larga la oleada desde la pestaña Largada' : 'El reloj arranca solo cuando el juez principal larga')}</div>
+    ${S.stopped && S.role !== 'head' ? '<button class="btn gh" data-act="resume" style="margin-top:10px;min-height:44px">Simular: el juez principal reanuda</button>' : ''}
+    ${!S.started && S.cd == null && S.role !== 'head' ? '<button class="btn gh" data-act="simstart" style="margin-top:10px;min-height:44px">Simular largada del juez principal</button>' : ''}
+  </div>
+  <div class="list" style="gap:8px">${rows || `<div class="empty">Aún no tienes nadadores.<br><button class="btn gh" data-act="go" data-s="carril" style="margin:12px auto 0">Elegir carril</button></div>`}</div>
+  <div class="row" style="gap:8px;margin-top:auto;position:sticky;bottom:0">
+    <button class="btn gh" data-act="undo" ${S.hist.length ? '' : 'disabled'}>${svg('undo', 18)}Deshacer</button>
+    <button class="btn gh" data-act="go" data-s="podio" style="flex:1">${svg('trophy', 18)}Podio en vivo</button>
+  </div>`;
+}
+
+function vPodio() {
+  const r = results();
+  const best = r.length ? r[0].ms : 0;
+  const gap = (ms) => { const s = Math.round((ms - best) / 1000); return '+' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const ini = (n) => n.split(' ').map(w => w[0]).join('');
+  const short = (n) => { const p = n.split(' '); return p[0] + ' ' + p[1][0] + '.'; };
+  const col = (x, i) => {
+    const h = [76, 104, 56][i], cls = i === 1 ? 'blk g' : 'blk', pos = [2, 1, 3][i];
+    if (!x) return `<div class="pc"><div class="av" style="color:var(--mut)">–</div><div class="n sub">Libre</div><div class="tn sub">--:--</div><div class="${cls}" style="height:${h}px;opacity:.35">${pos}</div></div>`;
+    const n = nameOf(x.bib);
+    return `<div class="pc"><div class="av">${ini(n)}</div><div class="n">${short(n)}</div><div class="num" style="font-size:17px;font-weight:600">${fmt(x.ms)}</div><div class="${cls}" style="height:${h}px">${pos}</div></div>`;
+  };
+  const lastCard = S.last
+    ? `<div class="row card" style="padding:10px 14px;border-radius:16px"><span class="dot"></span><div style="flex:1;font-size:13px;line-height:1.35"><div class="sub">Recién salió del agua</div><div style="font-weight:600">${S.last} · ${nameOf(S.last)}</div></div><div style="text-align:right"><div class="num" style="font-size:18px;font-weight:600;color:var(--acc)">${fmt(r.find(x => x.bib === S.last).ms)}</div><div class="sub" style="font-size:12px">${placeOf(S.last)}.º puesto</div></div></div>`
+    : `<div class="empty" style="padding:16px">${S.started ? 'Todavía nadie salió del agua.' : 'El podio se llena cuando larga la oleada.'}</div>`;
+  const rest = r.slice(3).map((x, i) => `<div class="res"><span class="p tn">${i + 4}</span><span class="bb ${x.me ? 'me' : ''}">${x.bib}</span><span class="nm">${nameOf(x.bib)}</span><span class="gp tn">${gap(x.ms)}</span><span class="t tn">${fmt(x.ms)}</span></div>`).join('');
+  return `<div class="row"><div style="flex:1"><h2 class="h2">Podio en vivo</h2><div class="sub">Súper Sprint · 300 m · tiempos no oficiales</div></div><span class="pill" style="color:var(--ink);font-weight:600"><span class="dot" style="background:#F87171"></span>En vivo</span></div>
+  ${lastCard}
+  <div class="pod${S.enter ? ' rise' : ''}">${col(r[1], 0)}${col(r[0], 1)}${col(r[2], 2)}</div>
+  <div class="list" style="gap:4px">${rest}</div>
+  ${r.length ? `<div class="note">${r.length} de ${S.sel.size + OTHERS.length} fuera del agua · en azul, tu carril</div>` : ''}`;
+}
+
+const VIEWS = { login: vLogin, eventos: vEventos, etapa: vEtapa, carril: vCarril, largada: vLargada, crono: vCrono, podio: vPodio };
+const TABS = [['carril', 'Carril', 'lane'], ['largada', 'Largada', 'flag'], ['crono', 'Cronómetro', 'clock'], ['podio', 'Podio', 'trophy']];
+
+function renderTabs() {
+  const cnt = results().length;
+  const show = !!S.phase && !['login', 'eventos', 'etapa'].includes(S.screen);
+  tabsEl.hidden = !show;
+  if (!show) { tabsEl.innerHTML = ''; return; }
+  const list = TABS.filter(t => t[0] !== 'largada' || S.role === 'head');
+  tabsEl.style.gridTemplateColumns = `repeat(${list.length}, minmax(0, 1fr))`;
+  tabsEl.innerHTML = list.map(([id, label, i]) => `<button class="tab" data-act="go" data-s="${id}" ${S.screen === id ? 'aria-current="page"' : ''}>${svg(i, 22)}${label}${id === 'podio' && cnt ? `<span class="badge tn">${cnt}</span>` : ''}</button>`).join('');
+}
+function render() {
+  const keepScroll = scr.dataset.s === S.screen ? scr.scrollTop : 0;
+  const ph = PHASES.find(p => p[0] === S.phase);
+  document.getElementById('phone').style.setProperty('--acc', ph ? ph[2] : '#FAFAFA');
+  scr.innerHTML = VIEWS[S.screen]();
+  document.getElementById('dlg').innerHTML = dialogHtml();
+  if (S.enter) { scr.classList.remove('in'); void scr.offsetWidth; scr.classList.add('in'); }
+  scr.dataset.s = S.screen;
+  scr.scrollTop = keepScroll;
+  renderTabs();
+  paintClock();
+  bindHold();
+}
+function paintClock() {
+  const t = fmt(S.vt, true), [main, dec] = t.split('.');
+  scr.querySelectorAll('[data-clk]').forEach(el => { el.innerHTML = `${main}<small>.${dec}</small>`; });
+}
+
+function dialogHtml() {
+  if (!S.dialog) return '';
+  const n = Object.values(S.laps).reduce((a, b) => a + b, 0) + Object.keys(S.done).length + S.arrived.length;
+  const d = S.dialog === 'stop'
+    ? ['Detener la oleada 1', 'El reloj se congela para todos los jueces y se bloquean los registros. Podrás reanudar o reiniciar la largada.', 'Detener ahora', 'confirmstop', 'stop']
+    : ['Reiniciar la largada', `Falsa salida: se anulan ${n} registros de esta oleada y se vuelve a la cuenta regresiva. Quedan en el historial como anulados.`, 'Reiniciar', 'confirmrestart', 'stop'];
+  return `<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div class="sheet"><h2 class="h2" id="dlgT">${d[0]}</h2><p class="sub" style="font-size:14px;margin:6px 0 16px">${d[1]}</p>
+    <div class="row" style="gap:8px"><button class="btn gh" data-act="dlgclose" style="flex:1">Cancelar</button><button class="btn ${d[4]}" data-act="${d[3]}" style="flex:1">${d[2]}</button></div></div></div>`;
+}
+function startCountdown() {
+  S.cd = S.cdLen; render();
+  clearInterval(S._cdT);
+  S._cdT = setInterval(() => {
+    if (S.cd == null) return clearInterval(S._cdT);
+    S.cd -= 1;
+    if (navigator.vibrate) navigator.vibrate(S.cd ? 30 : 200);
+    if (S.cd <= 0) { clearInterval(S._cdT); S.cd = null; startWave(); return; }
+    scr.querySelectorAll('[data-cd]').forEach(el => { el.textContent = S.cd; });
+  }, 1000);
+}
+
+function snapshot() { S.hist.push({ laps: { ...S.laps }, done: { ...S.done }, last: S.last, lapT: JSON.parse(JSON.stringify(S.lapT)) }); if (S.hist.length > 50) S.hist.shift(); }
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const a = el.dataset.act, b = el.dataset.b;
+  if (a !== 'lap' && a !== 'exit') S.flash = null;
+  if (a === 'go') { S.screen = el.dataset.s; S.enter = true; render(); S.enter = false; scr.scrollTop = 0; }
+  else if (a === 'pick') { if (S.sel.has(b)) { S.sel.delete(b); if (S.capOpen === b) S.capOpen = null; } else { S.sel.add(b); if (!S.caps[b]) S.caps[b] = 'Amarillo'; S.capOpen = b; } render(); }
+  else if (a === 'capopen') { S.capOpen = S.capOpen === b ? null : b; render(); }
+  else if (a === 'cap') { S.caps[b] = el.dataset.c; S.capOpen = null; render(); }
+  else if (a === 'lap') { snapshot(); S.laps[b] = (S.laps[b] || 0) + 1; S.lapT[b] = (S.lapT[b] || []).concat([S.vt]); S.flash = b; if (navigator.vibrate) navigator.vibrate(15); render(); }
+  else if (a === 'exit') { snapshot(); S.done[b] = S.vt; S.last = b; S.flash = b; render(); toast(`Salida registrada · ${b} · ${fmt(S.vt, true)} · ${placeOf(b)}.º`); }
+  else if (a === 'undo') { const p = S.hist.pop(); if (p) { S.laps = p.laps; S.done = p.done; S.last = p.last; S.lapT = p.lapT || {}; render(); toast('Último registro deshecho'); } }
+  else if (a === 'speed') { S.speed = Number(el.dataset.v); render(); }
+  else if (a === 'as') { login(el.dataset.r); }
+  else if (a === 'logout') { S = fresh(); render(); }
+  else if (a === 'phase') { S.phase = el.dataset.p; S.screen = 'carril'; S.enter = true; render(); S.enter = false; toast('Natación · la app se pone azul'); }
+  else if (a === 'simstart') { startCountdown(); }
+  else if (a === 'cdlen') { S.cdLen = Number(el.dataset.v); render(); }
+  else if (a === 'cdcancel') { clearInterval(S._cdT); S.cd = null; render(); toast('Largada cancelada'); }
+  else if (a === 'dlg') { S.dialog = el.dataset.d; render(); }
+  else if (a === 'dlgclose') { S.dialog = null; render(); }
+  else if (a === 'confirmstop') { S.dialog = null; S.stopped = true; render(); toast('Oleada detenida · reloj congelado para todos'); if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
+  else if (a === 'resume') { S.stopped = false; render(); toast('Oleada reanudada'); }
+  else if (a === 'confirmrestart') { S.dialog = null; S.stopped = false; S.started = false; S.vt = 0; S.laps = {}; S.done = {}; S.lapT = {}; S.arrived = []; S.last = null; S.hist = []; S.restarts += 1; render(); toast(`Largada reiniciada · intento ${S.restarts + 1}`); }
+  else if (a === 'reset') { S = fresh(); render(); toast('Demo reiniciada'); }
+});
+function login(role, email) {
+  S.role = role;
+  S.user = role === 'head' ? 'Ana Mendoza' : (email ? email.split('@')[0].replace(/[<>&"']/g, '') || 'Juez' : 'Carla Ríos');
+  S.screen = 'eventos'; render();
+}
+function startWave() { S.started = true; S.vt = 0; render(); toast('Oleada 1 largó · todos los carriles corren'); }
+document.addEventListener('submit', (e) => {
+  if (e.target.id !== 'login') return;
+  e.preventDefault();
+  login('judge', document.getElementById('em').value.trim());
+});
+document.addEventListener('change', (e) => {
+  const b = e.target.dataset && e.target.dataset.capc;
+  if (b) { S.caps[b] = e.target.value; S.capOpen = null; render(); }
+});
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'q') { S.q = e.target.value; document.getElementById('plist').innerHTML = personList(); }
+});
+
+let holdT;
+function bindHold() {
+  const h = document.getElementById('hold');
+  if (!h) return;
+  const cancel = () => { clearTimeout(holdT); h.classList.remove('on'); };
+  h.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); h.classList.add('on');
+    holdT = setTimeout(startCountdown, 1000);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => h.addEventListener(ev, cancel));
+  h.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { h.dispatchEvent(new PointerEvent('pointerdown')); } });
+  h.addEventListener('keyup', cancel);
+}
+
+let lastTs = performance.now();
+const tick = setInterval(() => {
+  const now = performance.now(), dt = now - lastTs; lastTs = now;
+  if (!S.started || S.stopped) return;
+  S.vt += dt * S.speed;
+  paintClock();
+  const before = results().slice(0, 3).map(x => x.bib).join();
+  let nw = null;
+  OTHERS.forEach(([b, n, l, t]) => { if (t * 1000 <= S.vt && !S.arrived.includes(b)) { S.arrived.push(b); S.last = b; nw = [b, n, l]; } });
+  if (nw) {
+    const top = results().slice(0, 3).map(x => x.bib).join();
+    if (S.screen === 'podio') render(); else renderTabs();
+    if (top !== before) toast(`Carril ${nw[2]} · ${nw[0]} ${nw[1]} entra al podio · ${placeOf(nw[0])}.º`);
+  }
+}, 100);
+
+render();
+}
+</script>
+</body>
+</html>
