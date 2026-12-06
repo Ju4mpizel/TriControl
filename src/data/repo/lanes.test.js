@@ -30,7 +30,7 @@ describe('assignToLane', () => {
     expect(a).toMatchObject({ lane: 3, registrationId: regs[0].id, judgeId });
   });
 
-  it('no deja a un nadador en dos carriles de la misma oleada', async () => {
+  it('no deja a un nadador en dos carriles de la misma largada', async () => {
     await assign(regs[0], 3);
     await expect(assign(regs[0], 4)).rejects.toMatchObject({ code: 'ALREADY_ASSIGNED' });
     await expect(assign(regs[0], 3)).rejects.toMatchObject({ code: 'ALREADY_ASSIGNED' });
@@ -47,7 +47,7 @@ describe('assignToLane', () => {
     await expect(assign(regs[0], 7)).rejects.toMatchObject({ code: 'LANE_INVALID' });
   });
 
-  it('usa los límites de la distancia de la oleada', async () => {
+  it('usa los límites de la distancia de la largada', async () => {
     await db.races.update(wave.raceId, { maxPerLane: 2, lanes: 4 });
     await assign(regs[0], 1);
     await assign(regs[1], 1);
@@ -55,7 +55,7 @@ describe('assignToLane', () => {
     await expect(assign(regs[2], 5)).rejects.toMatchObject({ code: 'LANE_INVALID' });
   });
 
-  it('rechaza una oleada que no existe', async () => {
+  it('rechaza una largada que no existe', async () => {
     await expect(
       assignToLane({ waveId: 'nope', lane: 1, registrationId: regs[0].id, judgeId }),
     ).rejects.toMatchObject({ code: 'WAVE_NOT_FOUND' });

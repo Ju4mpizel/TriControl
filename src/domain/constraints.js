@@ -34,10 +34,10 @@ export function checkBibAvailable(registrations, candidate) {
 }
 
 /**
- * Asignar un nadador a un carril: carril válido, nadador sin otro carril en la oleada
+ * Asignar un nadador a un carril: carril válido, nadador sin otro carril en la largada
  * y carril con lugar.
  *
- * @param {{ registrationId: string, lane: number }[]} waveAssignments Asignaciones de la oleada.
+ * @param {{ registrationId: string, lane: number }[]} waveAssignments Asignaciones de la largada.
  * @param {{ registrationId: string, lane: number }} candidate
  * @param {{ lanes: number, maxPerLane: number }} limits
  * @returns {Check}
@@ -67,7 +67,7 @@ export function checkLaneAssignment(waveAssignments, candidate, { lanes, maxPerL
 }
 
 /**
- * La oleada y la categoría de una inscripción deben ser de su misma distancia.
+ * La largada y la categoría de una inscripción deben ser de su misma distancia.
  *
  * @param {string} raceId Distancia de la inscripción.
  * @param {{ raceId: string } | null | undefined} wave
@@ -75,12 +75,12 @@ export function checkLaneAssignment(waveAssignments, candidate, { lanes, maxPerL
  * @returns {Check}
  */
 export function checkSameRace(raceId, wave, category) {
-  if (!wave) return { ok: false, code: 'WAVE_NOT_FOUND', message: 'La oleada no existe.' };
+  if (!wave) return { ok: false, code: 'WAVE_NOT_FOUND', message: 'La largada no existe.' };
   if (!category) {
     return { ok: false, code: 'CATEGORY_NOT_FOUND', message: 'La categoría no existe.' };
   }
   if (wave.raceId !== raceId) {
-    return { ok: false, code: 'WAVE_OTHER_RACE', message: 'La oleada es de otra distancia.' };
+    return { ok: false, code: 'WAVE_OTHER_RACE', message: 'La largada es de otra distancia.' };
   }
   if (category.raceId !== raceId) {
     return {

@@ -23,4 +23,11 @@ describe('CapPalette', () => {
     expect(screen.getByText('personalizado')).toBeInTheDocument();
     expect(screen.queryByRole('radio', { checked: true })).toBeNull();
   });
+
+  it('sin gorro: dice "Sin gorro" y no marca ninguno', () => {
+    render(<CapPalette value={null} onChange={() => {}} />);
+    expect(screen.getByText('Sin gorro')).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { checked: true })).toBeNull();
+    expect(screen.getByLabelText('Otro color')).toHaveTextContent('+');
+  });
 });

@@ -14,12 +14,15 @@ const eventByName = async (name) => db.events.filter((e) => e.name === name).fir
 const racesOf = (eventId) => db.races.where('eventId').equals(eventId).toArray();
 
 describe('loadSeed', () => {
-  it('crea 2 eventos, 3 distancias, 10 categorías, 4 oleadas, 37 participantes y 6 usuarios', async () => {
+  it('crea 2 eventos, 3 distancias, 10 categorías, una largada por distancia, 37 participantes y 6 usuarios', async () => {
     await loadSeed();
     expect(await db.events.count()).toBe(2);
     expect(await db.races.count()).toBe(3);
     expect(await db.categories.count()).toBe(10);
-    expect(await db.waves.count()).toBe(4);
+    expect(await db.waves.count()).toBe(3);
+    for (const race of await db.races.toArray()) {
+      expect(await db.waves.where('raceId').equals(race.id).count()).toBe(1);
+    }
     expect(await db.participants.count()).toBe(37);
     expect(await db.registrations.count()).toBe(37);
     expect(await db.users.count()).toBe(6);
@@ -50,7 +53,7 @@ describe('loadSeed', () => {
     expect(await listEventsForUser(admin.id)).toEqual([]);
   });
 
-  it('evento 1: una sola distancia Sprint de 15 largos con dos oleadas a las 07:00 y 07:20', async () => {
+  it('evento 1: una sola distancia Sprint de 15 largos con todos los nadadores en una sola largada a las 07:00', async () => {
     await loadSeed();
     const event = await eventByName('Triatlón Departamental');
     const races = await racesOf(event.id);
@@ -70,17 +73,17 @@ describe('loadSeed', () => {
       lengths: 15,
     });
 
-    const waves = await db.waves.where('eventId').equals(event.id).sortBy('order');
-    expect(waves.map((w) => w.defaultCapColor)).toEqual(['Amarillo', 'Naranja']);
-    const hhmm = (ms) => [new Date(ms).getHours(), new Date(ms).getMinutes()];
-    expect(waves.map((w) => hhmm(w.scheduledStartAt))).toEqual([
-      [7, 0],
-      [7, 20],
-    ]);
-    for (const w of waves) {
-      expect(w).toMatchObject({ raceId: sprint.id, countdownSeconds: 5, attempt: 1 });
-      expect(localDate(w.scheduledStartAt)).toBe(event.date);
-    }
+    const waves = await db.waves.where('eventId').equals(event.id).toArray();
+    expect(waves).toHaveLength(1);
+    const [start] = waves;
+    expect(start).toMatchObject({ raceId: sprint.id, countdownSeconds: 5, attempt: 1 });
+    expect(start).not.toHaveProperty('defaultCapColor');
+    expect([
+      new Date(start.scheduledStartAt).getHours(),
+      new Date(start.scheduledStartAt).getMinutes(),
+    ]).toEqual([7, 0]);
+    expect(localDate(start.scheduledStartAt)).toBe(event.date);
+    expect(await db.registrations.where('waveId').equals(start.id).count()).toBe(25);
   });
 
   it('evento 1: cada nadador queda en la categoría de su género y edad', async () => {
@@ -117,13 +120,19 @@ describe('loadSeed', () => {
     expect(checkDistance(ss.swimDistance, ss.poolLength)).toEqual({ ok: true, lengths: 14 });
   });
 
-  it('oleada, categoría e inscripción siempre son de la misma distancia', async () => {
+  it('largada, categoría e inscripción siempre son de la misma distancia', async () => {
     await loadSeed();
     for (const r of await db.registrations.toArray()) {
       const [w, c] = await Promise.all([db.waves.get(r.waveId), db.categories.get(r.categoryId)]);
       expect(w.raceId).toBe(r.raceId);
       expect(c.raceId).toBe(r.raceId);
     }
+  });
+
+  it('nadie tiene gorro todavía: lo elige el juez en Mi carril', async () => {
+    await loadSeed();
+    const regs = await db.registrations.toArray();
+    expect(regs.every((r) => r.capColor === undefined)).toBe(true);
   });
 
   it('cargar dos veces no duplica nada', async () => {

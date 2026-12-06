@@ -43,7 +43,7 @@ describe('checkLaneAssignment', () => {
     expect(checkLaneAssignment(assigned, { registrationId: 'd', lane: 2 }, limits).ok).toBe(true);
   });
 
-  it('rechaza a un nadador que ya tiene carril en la oleada', () => {
+  it('rechaza a un nadador que ya tiene carril en la largada', () => {
     const res = checkLaneAssignment(assigned, { registrationId: 'c', lane: 3 }, limits);
     expect(res).toMatchObject({ ok: false, code: 'ALREADY_ASSIGNED' });
   });
@@ -67,11 +67,11 @@ describe('checkSameRace', () => {
   const wave = { raceId: 'sprint' };
   const cat = { raceId: 'sprint' };
 
-  it('acepta oleada y categoría de la misma distancia', () => {
+  it('acepta largada y categoría de la misma distancia', () => {
     expect(checkSameRace('sprint', wave, cat).ok).toBe(true);
   });
 
-  it('rechaza una oleada de otra distancia', () => {
+  it('rechaza una largada de otra distancia', () => {
     expect(checkSameRace('olympic', wave, { raceId: 'olympic' }).code).toBe('WAVE_OTHER_RACE');
   });
 
@@ -79,7 +79,7 @@ describe('checkSameRace', () => {
     expect(checkSameRace('sprint', wave, { raceId: 'olympic' }).code).toBe('CATEGORY_OTHER_RACE');
   });
 
-  it('rechaza oleada o categoría inexistentes', () => {
+  it('rechaza largada o categoría inexistentes', () => {
     expect(checkSameRace('sprint', null, cat).code).toBe('WAVE_NOT_FOUND');
     expect(checkSameRace('sprint', wave, undefined).code).toBe('CATEGORY_NOT_FOUND');
   });

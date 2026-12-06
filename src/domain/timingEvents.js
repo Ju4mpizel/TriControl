@@ -22,10 +22,10 @@ export const TIMING = Object.freeze({
 const byCapturedAt = (a, b) => a.capturedAt - b.capturedAt;
 
 /**
- * Intento actual de la oleada: 1 si nunca se reinició; si no, el último reiniciado + 1.
+ * Intento actual de la largada: 1 si nunca se reinició; si no, el último reiniciado + 1.
  * `WAVE_RESTARTED` lleva en `meta.attempt` el intento que se reinicia.
  *
- * @param {TimingEvent[]} events Registros de la oleada.
+ * @param {TimingEvent[]} events Registros de la largada.
  * @returns {number}
  */
 export function currentAttempt(events) {
@@ -58,7 +58,7 @@ export function correctedTimes(events) {
  * Registros que cuentan: sin anular, del intento indicado, con las correcciones aplicadas
  * y ordenados por hora. Las correcciones mismas no se devuelven.
  *
- * @param {TimingEvent[]} events Registros de la oleada.
+ * @param {TimingEvent[]} events Registros de la largada.
  * @param {number} [attempt] Por defecto, el intento actual.
  * @returns {ActiveEvent[]}
  */

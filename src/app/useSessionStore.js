@@ -6,18 +6,19 @@ import { useUiStore } from './useUiStore.js';
  * @typedef {{
  *   userId: string | null,
  *   eventId: string | null,
- *   waveId: string | null,
+ *   raceId: string | null,
  *   login: (userId: string) => void,
  *   logout: () => void,
  *   selectEvent: (eventId: string | null) => void,
- *   selectWave: (eventId: string, waveId: string | null) => void,
+ *   selectRace: (eventId: string, raceId: string | null) => void,
  * }} SessionState
  */
 
-const EMPTY = { userId: null, eventId: null, waveId: null };
+const EMPTY = { userId: null, eventId: null, raceId: null };
 
 /**
- * Sesión del juez en este dispositivo: quién entró y qué evento y oleada eligió.
+ * Sesión del juez en este dispositivo: quién entró y qué evento y distancia eligió
+ * (la distancia sirve, por ejemplo, para abrir el podio en la suya).
  * Sobrevive a recargar o cerrar la app; "Salir" la borra y vuelve la app a blanco.
  * @type {import('zustand').UseBoundStore<import('zustand').StoreApi<SessionState>>}
  */
@@ -30,8 +31,8 @@ export const useSessionStore = create()(
         useUiStore.getState().setPhase(null);
         set(EMPTY);
       },
-      selectEvent: (eventId) => set({ eventId, waveId: null }),
-      selectWave: (eventId, waveId) => set({ eventId, waveId }),
+      selectEvent: (eventId) => set({ eventId, raceId: null }),
+      selectRace: (eventId, raceId) => set({ eventId, raceId }),
     }),
     { name: 'tricontrol-session' },
   ),

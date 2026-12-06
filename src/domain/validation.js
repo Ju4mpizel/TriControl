@@ -31,8 +31,8 @@ export function checkDistance(swimDistance, poolLength) {
 
 const notRunning = (status) =>
   status === 'stopped'
-    ? fail('WAVE_STOPPED', 'La oleada está detenida. Espera al juez principal.')
-    : fail('WAVE_NOT_STARTED', 'La oleada todavía no largó.');
+    ? fail('WAVE_STOPPED', 'La natación está detenida. Espera al juez principal.')
+    : fail('WAVE_NOT_STARTED', 'Todavía no se dio la largada.');
 
 /**
  * ¿Se puede sumar un largo?
@@ -73,7 +73,7 @@ export function canExit(status, swimmer) {
  * @returns {Check & { warnings: string[] }}
  */
 export function canStartWave({ status, assignedCount, presentUnassignedCount }) {
-  if (status !== 'idle') return { ...fail('WAVE_NOT_IDLE', 'La oleada ya largó.'), warnings: [] };
+  if (status !== 'idle') return { ...fail('WAVE_NOT_IDLE', 'La largada ya se dio.'), warnings: [] };
   if (assignedCount < 1) {
     return {
       ...fail('NO_SWIMMERS', 'No hay nadadores asignados a ningún carril.'),
@@ -94,7 +94,7 @@ export function canStartWave({ status, assignedCount, presentUnassignedCount }) 
 const CLOSED = new Set(['dns', 'dnf', 'dsq']);
 
 /**
- * La oleada terminó cuando todos sus nadadores asignados salieron del agua o tienen
+ * La largada terminó cuando todos sus nadadores asignados salieron del agua o tienen
  * DNS, DNF o DSQ.
  *
  * @param {{ exited: boolean, status: import('../data/db.js').RegistrationStatus }[]} swimmers

@@ -54,7 +54,7 @@ describe('createRegistration', () => {
     expect(await db.registrations.count()).toBe(38);
   });
 
-  it('rechaza una oleada de otra distancia', async () => {
+  it('rechaza una largada de otra distancia', async () => {
     await expect(
       createRegistration({ ...base, waveId: otherRace.waveId, bib: '199' }),
     ).rejects.toMatchObject({ code: 'WAVE_OTHER_RACE' });

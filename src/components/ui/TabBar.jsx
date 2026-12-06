@@ -1,5 +1,5 @@
 /**
- * Pestañas inferiores de una oleada. La activa lleva el ícono en color de acento.
+ * Pestañas inferiores de natación. La activa lleva el ícono en color de acento.
  *
  * @param {object} props
  * @param {{ key: string, label: string, icon: import('lucide-react').LucideIcon, badge?: number }[]} props.items

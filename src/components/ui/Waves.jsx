@@ -10,7 +10,7 @@ const PATH_B =
  *
  * @param {object} props
  * @param {'sm' | 'lg'} [props.size] `sm` detrás del reloj, `lg` como fondo de pantalla.
- * @param {boolean} [props.active] En `sm`: quietas si es false, rápidas si la oleada corre.
+ * @param {boolean} [props.active] En `sm`: quietas si es false, rápidas si la natación corre.
  */
 export default function Waves({ size = 'sm', active = false }) {
   const lg = size === 'lg';

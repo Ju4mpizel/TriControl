@@ -75,7 +75,7 @@ function useStopwatch() {
 export default function UiKitPage() {
   const phase = useUiStore((s) => s.phase);
   const setPhase = useUiStore((s) => s.setPhase);
-  const [cap, setCap] = useState('Amarillo');
+  const [cap, setCap] = useState(null);
   const [tab, setTab] = useState('clock');
   const [sheetOpen, setSheetOpen] = useState(false);
   const [toast, setToast] = useState(null);
@@ -144,7 +144,7 @@ export default function UiKitPage() {
           <Card className="p-4">
             <TopBar
               back={{ label: 'Etapa', onClick: () => showToast('Volver') }}
-              eyebrow="Natación · Oleada 1"
+              eyebrow="Natación · Sprint"
               title="Mi carril"
               subtitle="Elige a quién vas a cronometrar. Máximo 5."
             />
@@ -184,6 +184,7 @@ export default function UiKitPage() {
 
         <Section title="Gorros">
           <div className="flex flex-wrap gap-3">
+            <CapIcon color={null} size={28} />
             {CAP_COLORS.map(({ name }) => (
               <CapIcon key={name} color={name} size={28} />
             ))}
@@ -207,7 +208,7 @@ export default function UiKitPage() {
             <Waves active={clock.running} />
             <div className="relative flex items-center gap-2 text-xs font-semibold text-acc">
               <span aria-hidden="true" className="size-2 rounded-full bg-acc" />
-              {clock.running ? 'Oleada 1 · en curso' : 'Esperando la largada'}
+              {clock.running ? 'Natación · en curso' : 'Esperando la largada'}
             </div>
             <BigClock ms={clock.elapsed} className="relative" />
             <div className="relative mt-2 flex gap-2">
@@ -276,7 +277,7 @@ export default function UiKitPage() {
       <Sheet
         open={sheetOpen}
         onClose={closeSheet}
-        title="Detener la oleada 1"
+        title="Detener la natación"
         description="El reloj se congela para todos los jueces y se bloquean los registros. Podrás reanudar o reiniciar la largada."
       >
         <Button variant="ghost" onClick={closeSheet}>
@@ -286,7 +287,7 @@ export default function UiKitPage() {
           variant="danger"
           onClick={() => {
             closeSheet();
-            showToast('Oleada detenida · reloj congelado para todos');
+            showToast('Natación detenida · reloj congelado para todos');
           }}
         >
           Detener ahora

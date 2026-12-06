@@ -54,7 +54,7 @@ describe('useDataSummary', () => {
         events: 2,
         races: 3,
         categories: 10,
-        waves: 4,
+        waves: 3,
         participants: 37,
         users: 6,
       }),

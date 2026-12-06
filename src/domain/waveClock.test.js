@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getWaveClock, pausedBetween } from './waveClock.js';
 import { at, timeline, voided } from './testing/fixtures.js';
 
-describe('oleada sin largar', () => {
+describe('natación sin largar', () => {
   it('está en idle con el reloj en 0', () => {
     const clock = getWaveClock([], at(30));
     expect(clock).toMatchObject({
@@ -37,7 +37,7 @@ describe('cuenta regresiva', () => {
   });
 });
 
-describe('oleada en curso', () => {
+describe('largada en curso', () => {
   it('cuenta desde WAVE_STARTED', () => {
     const t = timeline();
     const clock = getWaveClock([t.countdown(-5, 5), t.start(0)], at(83.47));
@@ -114,7 +114,7 @@ describe('correcciones en el reloj', () => {
     expect(getWaveClock(events, at(10)).elapsedMs).toBe(12_000);
   });
 
-  it('un WAVE_STARTED anulado deja la oleada sin largar', () => {
+  it('un WAVE_STARTED anulado deja la natación sin largar', () => {
     const t = timeline();
     expect(getWaveClock([voided(t.start(0))], at(10)).status).toBe('idle');
   });

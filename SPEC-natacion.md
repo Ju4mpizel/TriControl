@@ -1,15 +1,15 @@
 # SPEC · TriControl Natación V1
 
-Versión 0.3 · diciembre 2026 · todo local (Dexie), sin backend.
+Versión 0.4 · diciembre 2026 · todo local (Dexie), sin backend.
 
 Referencia visual y de flujo: `docs/demo/index.html`. Orden de trabajo: `PLAN.md`.
 
 ## 1. Objetivo
 
-Que un equipo de jueces pueda cronometrar la natación de un triatlón en **piscina**: el admin configura el evento, se inscribe a los participantes y se llama lista; cada juez toma su carril y asigna gorros; el juez principal larga, detiene o reinicia la oleada; los jueces cuentan largos (guardando el tiempo de cada largo) y marcan la salida del agua; todos ven la lista de participantes, la ficha de cada uno y el podio.
+Que un equipo de jueces pueda cronometrar la natación de un triatlón en **piscina**: el admin configura el evento, se inscribe a los participantes y se llama lista; cada juez toma su carril y asigna gorros; el juez principal larga, detiene o reinicia la natación de cada distancia; los jueces cuentan largos (guardando el tiempo de cada largo) y marcan la salida del agua; todos ven la lista de participantes, la ficha de cada uno y el podio.
 
 ### Dentro de la V1
-- Crear y configurar eventos, distancias (con modalidad y piscina), categorías y oleadas.
+- Crear y configurar eventos, distancias (con modalidad, piscina y hora de largada) y categorías.
 - Inscribir participantes (manual e importando CSV).
 - Llamado de lista.
 - Mi carril con colores de gorro.
@@ -28,28 +28,29 @@ Que un equipo de jueces pueda cronometrar la natación de un triatlón en **pisc
 - App en tiendas (Capacitor).
 - Vista del participante con sus tiempos por disciplina y parciales, usando los mismos registros de tiempo.
 - Podios de Ciclismo, Running y clasificación Oficial (en la V1 aparecen como "Próximamente").
+- Series u oleadas (varias largadas dentro de una distancia). En la V1 cada distancia tiene una sola largada; la tabla `waves` ya permite sumar más. Ver `IDEAS.md`.
 
 > Como en la V1 no hay sincronización, la prueba "multijuez" se hace en un solo dispositivo cambiando de perfil. El diseño de datos ya debe estar listo para varios dispositivos (IDs de dispositivo, eventos con hora, nada se borra).
 
 ## 1.1 Flujo completo
 
-Este es el recorrido de cada rol, pantalla por pantalla. Es el mismo de la demo, con dos agregados: elegir oleada y llamado de lista.
+Este es el recorrido de cada rol, pantalla por pantalla. Es el mismo de la demo, con dos agregados: elegir distancia (si hay varias) y llamado de lista.
 
 **Juez principal**
-Login (J1) → Mis eventos (J2) → Etapa y oleada (J3) → Llamado de lista (J4) → Mi carril (J5) → Largada (J6) → Cronómetro (J7) → Podio (J9) / Participantes (J8)
+Login (J1) → Mis eventos (J2) → Etapa y distancia (J3) → Llamado de lista (J4) → Mi carril (J5) → Largada (J6) → Cronómetro (J7) → Podio (J9) / Participantes (J8)
 
 **Juez**
-Login (J1) → Mis eventos (J2) → Etapa y oleada (J3) → Mi carril (J5) → Cronómetro (J7) → Podio (J9) / Participantes (J8)
+Login (J1) → Mis eventos (J2) → Etapa y distancia (J3) → Mi carril (J5) → Cronómetro (J7) → Podio (J9) / Participantes (J8)
 
 **Admin**
-Login (J1) → Eventos (A1) → Distancias y categorías (A2) → Oleadas (A3) → Participantes (A4) → Jueces (A5)
+Login (J1) → Eventos (A1) → Distancias y categorías (A2) → Participantes (A4) → Jueces (A5)
 
-Una vez dentro de una oleada, la navegación es con **pestañas abajo**, como en la demo: Carril · Largada (solo juez principal) · Cronómetro · Podio · Participantes.
+Una vez dentro de la natación de una distancia, la navegación es con **pestañas abajo**, como en la demo: Carril · Largada (solo juez principal) · Cronómetro · Podio · Participantes.
 
-**Jerarquía:** Evento → Distancia → Categoría. Un evento tiene una o más distancias (Sprint, Olímpico…); cada distancia tiene sus categorías (grupos de competidores por género y edad) y sus oleadas. **Si el evento tiene una sola distancia, la interfaz nunca muestra ese nivel**: no hay selector ni etiqueta de distancia.
+**Jerarquía:** Evento → Distancia → Categoría. Un evento tiene una o más distancias (Sprint, Olímpico…); cada distancia tiene sus categorías (grupos de competidores por género y edad) y **una sola largada**: todos sus nadadores salen juntos. En la V1 no hay series ni oleadas (ver `IDEAS.md`). **Si el evento tiene una sola distancia, la interfaz nunca muestra ese nivel**: no hay selector ni etiqueta de distancia.
 
 **Sobre los datos de prueba:** para poder probar sin configurar nada, `seed.js` crea:
-- **Evento 1, "Triatlón Departamental"** (hoy): una sola distancia Sprint (750 m = 15 largos, piscina 50 m, 6 carriles, máx. 5), categorías por género y edad, y dos oleadas: 07:00 gorro amarillo y 07:20 gorro naranja.
+- **Evento 1, "Triatlón Departamental"** (hoy): una sola distancia Sprint (750 m = 15 largos, piscina 50 m, 6 carriles, máx. 5), categorías por género y edad, y todos sus nadadores en una sola largada a las 07:00. Al elegir Natación entra directo a las pestañas.
 - **Evento 2, "Copa Valle"** (hoy): dos distancias, Olímpico (1500 m, piscina 50 m = 30 largos) y Súper Sprint (350 m, piscina 25 m = 14 largos), para probar la mini navbar de distancias y otro largo de piscina.
 - Usuarios: 1 admin, 1 juez principal y 4 jueces, asignados a los dos eventos.
 
@@ -63,11 +64,11 @@ En la app real todo esto lo crea el admin. Cuando el seed está cargado, la app 
 | Distancia | Una prueba dentro del evento con sus metros de natación, ciclismo y running (Sprint, Olímpico…). En el código, `race`. |
 | Modalidad | Tipo de distancia: Súper Sprint, Sprint, Paratriatlón, Olímpico, Half Ironman, Ironman, Ultraman o Personalizada. Elegirla rellena las distancias por defecto, que el admin puede editar. |
 | Categoría | Grupo de competidores dentro de una distancia, por género y rango de edad (ej. Damas 30–39). |
-| Oleada | Grupo de una distancia que larga junto. |
+| Largada | Salida de todos los nadadores de una distancia. Cada distancia tiene una. |
 | Largo | Un recorrido de la piscina de punta a punta (ej. 50 m). Se cuenta **por largo**. |
 | Carril | Carril de la piscina. Un juez controla un carril con hasta N nadadores. |
-| Gorro | Color del gorro del nadador, para encontrarlo rápido en el agua. |
-| Intento | Número de largada de una oleada. Sube con cada reinicio (falsa salida). |
+| Gorro | Color del gorro del nadador, para encontrarlo rápido en el agua. No hay color por defecto: lo elige el juez en Mi carril. |
+| Intento | Número de largada de una distancia. Sube con cada reinicio (falsa salida). |
 
 ## 3. Roles (V1 local)
 
@@ -75,8 +76,8 @@ En la V1 no hay autenticación real, pero **sí hay pantalla de login** (como la
 
 | Rol | Alcance | Puede |
 |---|---|---|
-| Admin | Global | Todo lo de configuración: eventos, distancias, categorías, oleadas, participantes, asignar jueces y juez principal. |
-| Juez principal | Por evento | Lo mismo que un juez + largar, detener, reanudar y reiniciar oleadas; corregir tiempos; cambiar estados (DNF/DSQ). |
+| Admin | Global | Todo lo de configuración: eventos, distancias, categorías, participantes, asignar jueces y juez principal. |
+| Juez principal | Por evento | Lo mismo que un juez + largar, detener, reanudar y reiniciar la natación de cada distancia; corregir tiempos; cambiar estados (DNF/DSQ). |
 | Juez | Por evento | Llamado de lista, tomar un carril, asignar gorros, contar largos, marcar salidas, marcar abandono (DNF) con motivo, deshacer sus propios registros. |
 | Participante | Por evento | Fuera de la V1 (solo existe como dato). |
 
@@ -102,15 +103,14 @@ races            { id, eventId, name,   // en la interfaz: "Distancia"
 categories       { id, raceId, name,    // grupo de competidores, ej. "Damas 30–39"
                    gender?: 'F' | 'M',
                    ageMin?, ageMax? }
-waves            { id, eventId, raceId, name, order,
-                   defaultCapColor,     // ej. 'Amarillo'
+waves            { id, eventId, raceId, name, order,   // la largada de una distancia (una por distancia)
                    countdownSeconds,    // 3 | 5 | 10
                    scheduledStartAt?,   // ms, hora programada de largada (opcional)
                    status: 'idle' | 'countdown' | 'running' | 'stopped' | 'finished',
                    attempt }            // empieza en 1
 participants     { id, firstName, lastName, gender?, birthYear?, club? }
 registrations    { id, eventId, raceId, participantId, categoryId, waveId, bib,
-                   capColor?,           // si es distinto del de la oleada
+                   capColor?,           // gorro; sin valor = "Sin gorro" (lo elige el juez en J5)
                    status: 'registered' | 'present' | 'absent' | 'swimming' | 'out' | 'dns' | 'dnf' | 'dsq',
                    statusReason? }
 laneAssignments  { id, waveId, lane, registrationId, judgeId }
@@ -123,7 +123,9 @@ timingEvents     { id, eventId, waveId, attempt, registrationId?,
                    meta? }              // datos extra (ej. valores corregidos)
 ```
 
-**Hora de largada:** `scheduledStartAt` es solo la hora **programada** (la que se muestra en J3). La hora **real** de largada sale del `WAVE_STARTED` válido del intento actual y nunca se guarda en la oleada.
+**Hora de largada:** `scheduledStartAt` es solo la hora **programada** (la que se muestra en J3). La hora **real** de largada sale del `WAVE_STARTED` válido del intento actual y nunca se guarda en la largada.
+
+**Una largada por distancia:** en la V1, `waves` tiene exactamente un registro por distancia, creado junto con ella (`newRaceStart`). La interfaz nunca lo muestra como algo aparte: el juez elige la distancia. Se mantiene la tabla para que el dominio no cambie y se puedan sumar series más adelante.
 
 **Tipos de `timingEvents`:**
 `WAVE_COUNTDOWN_STARTED`, `WAVE_COUNTDOWN_CANCELLED`, `WAVE_STARTED`, `WAVE_STOPPED`, `WAVE_RESUMED`, `WAVE_RESTARTED`, `LAP`, `SWIM_EXIT`, `STATUS_CHANGED`, `CORRECTION`.
@@ -145,28 +147,28 @@ timingEvents     { id, eventId, waveId, attempt, registrationId?,
 
 **Restricciones:**
 - `bib` único por evento.
-- La oleada, la categoría y la inscripción deben ser de la misma distancia.
-- Una inscripción solo puede estar en **un** carril por oleada.
-- Un carril no puede tener más de `maxPerLane` nadadores (de la distancia de la oleada).
+- La largada, la categoría y la inscripción deben ser de la misma distancia.
+- Una inscripción solo puede estar en **un** carril por largada.
+- Un carril no puede tener más de `maxPerLane` nadadores (de su distancia).
 - `lengthsRequired = swimDistance / poolLength` (debe ser entero; validar al configurar). Ej.: 350/50 = 7, 750/50 = 15, 1500/50 = 30, 1900/50 = 38, 3800/50 = 76; 310/50 no es válido.
 
 ## 5. Cálculos (`src/domain/`)
 
 Todo con tests en Vitest.
 
-- **Tiempo de la oleada:** desde el `WAVE_STARTED` del intento actual. Los intervalos entre `WAVE_STOPPED` y `WAVE_RESUMED` **no cuentan** (regla de la V1, configurable más adelante).
+- **Tiempo de la natación:** desde el `WAVE_STARTED` del intento actual. Los intervalos entre `WAVE_STOPPED` y `WAVE_RESUMED` **no cuentan** (regla de la V1, configurable más adelante).
 - **Tiempo de largo:** `capturedAt` del LAP n menos el del LAP n−1 (o la largada si n = 1), restando pausas que caigan en medio.
 - **Tiempo de natación:** `SWIM_EXIT` menos la largada, restando pausas.
 - **Ritmo:** tiempo de natación por 100 m de la distancia.
 - **Puesto:** orden por tiempo de natación dentro de la **distancia** (nunca entre distancias distintas). Con filtro (género o categoría), el puesto se recalcula dentro del grupo filtrado.
-- **Solo cuentan** los eventos con `voided: false` y del `attempt` actual de la oleada.
+- **Solo cuentan** los eventos con `voided: false` y del `attempt` actual de la largada.
 - **Correcciones:** un `CORRECTION` lleva en `meta` `{ targetId, previousCapturedAt, newCapturedAt }` y reemplaza la hora del registro original. Si hay varias sobre el mismo registro, vale la última válida. **Si se anula una corrección, el registro vuelve a la hora anterior** (la corrección previa válida o la original).
 - **Numeración de largos:** por orden de toque válido. Si se deshace el largo 3, el siguiente toque es el 3. Los toques después de la salida no cuentan.
 - **Empates:** se deciden **a la décima de segundo** (la precisión que se muestra). Mismo tiempo = mismo puesto, y el siguiente salta (1, 1, 3). Sin tiempo o con DNS/DNF/DSQ: al final, sin puesto.
 - **Truncar, no redondear:** 41,29 s se muestra 0:41.2.
 - **Cuenta regresiva:** `WAVE_COUNTDOWN_STARTED` guarda los segundos en `meta.seconds`.
 - **Reinicio:** `WAVE_RESTARTED` lleva en `meta.attempt` el intento que se reinicia; el intento actual es ese + 1.
-- **Oleada terminada:** cuando todos sus nadadores asignados salieron del agua o tienen DNS, DNF o DSQ.
+- **Natación terminada** (de una distancia): cuando todos sus nadadores asignados salieron del agua o tienen DNS, DNF o DSQ.
 
 ## 6. Pantallas
 
@@ -183,15 +185,14 @@ Todo con tests en Vitest.
 - [ ] Error claro si la distancia de natación no es múltiplo del largo de piscina.
 - [ ] Dentro de cada distancia, crear o editar categorías: nombre, género y rango de edad opcionales.
 - [ ] Si el evento tiene una sola distancia, se muestran directamente sus categorías.
+- [ ] Largada de cada distancia: hora programada (opcional) y cuenta regresiva (3 / 5 / 10 s). Se crea sola con la distancia; no hay color de gorro por defecto.
 
-**A3 · Oleadas**
-- [ ] Crear oleada: nombre, distancia (si hay más de una), hora programada, color de gorro por defecto (paleta), cuenta regresiva (3 / 5 / 10 s).
-- [ ] Ordenar oleadas.
+(En la V1 no hay A3: las series u oleadas quedaron fuera. Ver `IDEAS.md`.)
 
 **A4 · Participantes**
 - [ ] Lista con buscador por dorsal o nombre y filtros por distancia (si hay más de una), categoría y estado.
-- [ ] Alta manual: nombre, apellido, distancia (si hay más de una), categoría, oleada, dorsal.
-- [ ] Importar CSV (`dorsal,nombre,apellido,distancia,categoria,oleada,genero,club`; `distancia` se puede omitir si hay una sola). Vista previa con errores por fila (dorsal repetido, distancia o categoría inexistente, oleada de otra distancia) antes de confirmar.
+- [ ] Alta manual: nombre, apellido, distancia (si hay más de una), categoría, dorsal.
+- [ ] Importar CSV (`dorsal,nombre,apellido,distancia,categoria,genero,club`; `distancia` se puede omitir si hay una sola). Vista previa con errores por fila (dorsal repetido, distancia o categoría inexistente, categoría de otra distancia) antes de confirmar.
 
 **A5 · Jueces**
 - [ ] Asignar usuarios al evento como juez o juez principal.
@@ -214,11 +215,12 @@ Todo con tests en Vitest.
 **J3 · Etapa**
 - [x] Título "¿Dónde vas a estar?" con tres tarjetas grandes: Natación habilitada; Ciclismo y Running como "Próximamente".
 - [x] Al elegir Natación, la app toma el acento azul (`data-phase="swim"`) con una transición suave.
-- [x] Luego "¿Qué oleada vas a controlar?": cada oleada con nombre, distancia (solo si hay más de una), n.º de nadadores, gorro con su nombre ("gorro amarillo"), hora de largada y estado (Sin largar / En curso / Terminada). Si hay una sola, entra directo.
-- [ ] Al elegir oleada: juez principal va a J4 (Llamado de lista); juez va a J5 (Mi carril).
+- [x] Si el evento tiene una sola distancia, al elegir Natación entra directo a las pestañas.
+- [x] Si tiene varias: "¿Qué distancia vas a controlar?", cada una con modalidad, metros, largos, n.º de nadadores y estado (Sin largar / En curso / Terminada).
+- [ ] Al elegir la distancia: juez principal va a J4 (Llamado de lista); juez va a J5 (Mi carril). Hasta el paso 10, los dos entran a Carril.
 
 **J4 · Llamado de lista**
-- [ ] Lista de inscritos de la oleada, con buscador por dorsal.
+- [ ] Lista de inscritos de la distancia, con buscador por dorsal.
 - [ ] Un toque marca presente (estado `present`). Contador "18 de 21 presentes".
 - [ ] Botón para marcar ausentes a los que faltan (`absent`). Al largar, los ausentes pasan a `dns`.
 
@@ -226,9 +228,9 @@ Todo con tests en Vitest.
 - [ ] Selector de carril (1..N). Los carriles tomados por otro juez se ven deshabilitados con su nombre.
 - [ ] Lista general con buscador. Los ya asignados a otro carril se ven apagados con "Carril X · Juez".
 - [ ] Tope de `maxPerLane`; los demás se deshabilitan al llegar.
-- [ ] Al elegir un nadador se abre la **paleta de gorros**: Blanco, Amarillo, Naranja, Rojo, Rosa, Verde, Celeste, Azul, Morado, Negro, Plata y "+" (selector libre). Por defecto, el color de la oleada.
+- [ ] Al elegir un nadador se abre la **paleta de gorros**: Blanco, Amarillo, Naranja, Rojo, Rosa, Verde, Celeste, Azul, Morado, Negro, Plata y "+" (selector libre). No hay color por defecto: sin elegir, el gorro se ve como contorno gris ("Sin gorro").
 - [ ] Botón con el gorro al lado de cada elegido para cambiarlo.
-- [ ] Cuando la oleada ya largó, el carril queda bloqueado.
+- [ ] Cuando la natación ya largó, el carril queda bloqueado.
 
 **J6 · Largada** (solo juez principal)
 - [ ] Estado de cada carril (n/máx, juez) y aviso de nadadores sin carril y de presentes sin asignar.
@@ -239,35 +241,35 @@ Todo con tests en Vitest.
 - [ ] Detenida: **Reanudar** (`WAVE_RESUMED`) o **Reiniciar largada**. Reiniciar avisa cuántos registros se anulan → `WAVE_RESTARTED`, anula los registros del intento, sube `attempt` y vuelve a idle.
 
 **J7 · Cronómetro**
-- [ ] Reloj grande `mm:ss.d` de la oleada. Estados: esperando, cuenta regresiva, en curso, detenida (en rojo).
+- [ ] Reloj grande `mm:ss.d` de la natación. Estados: esperando, cuenta regresiva, en curso, detenida (en rojo).
 - [ ] Una fila por nadador: gorro, dorsal, nombre, `largos/total`, barra segmentada y estado.
 - [ ] `+1` registra un `LAP` con su hora. Debajo se ve "Largo 3 en 0:41.2". Vibración corta.
 - [ ] Penúltimo largo completado: "Último largo".
 - [ ] Todos los largos completos: el botón cambia a **Salida** → `SWIM_EXIT`. Muestra tiempo y puesto.
 - [ ] Si un largo dura menos que `minLengthSeconds`: aviso de posible doble toque, con opción de anularlo.
 - [ ] **Deshacer** anula el último registro propio (no borra).
-- [ ] Con la oleada detenida o sin largar: `+1` y Salida deshabilitados, con un mensaje claro.
+- [ ] Con la natación detenida o sin largar: `+1` y Salida deshabilitados, con un mensaje claro.
 - [ ] Indicador "x de n fuera del agua".
 - [ ] Cada nadador en el agua tiene la opción **Abandonó**: pide un motivo y confirma en un Sheet; registra `STATUS_CHANGED` con su hora, marca `dnf` y lo saca de la lista de nadadores en el agua, sin completar largos.
 - [ ] Debajo de los nadadores en el agua, la lista **Terminaron natación**: gorro, dorsal, nombre, tiempo y puesto (en su distancia). Los que abandonaron aparecen al final con "DNF".
 - [ ] Al tocar uno de los que terminaron se abre un **Sheet** con cada largo y su parcial (`mm:ss.d`), el más rápido marcado, el tiempo total y el ritmo /100 m.
 
 **J8 · Participantes**
-- [ ] Lista de todos los inscritos del evento, con buscador y filtros (distancia si hay más de una, categoría, oleada, estado). Muestra gorro, dorsal, nombre, estado y tiempo.
+- [ ] Lista de todos los inscritos del evento, con buscador y filtros (distancia si hay más de una, categoría, estado). Muestra gorro, dorsal, nombre, estado y tiempo.
 - [ ] Al tocar uno se abre su **ficha**: datos, carril y juez, cada largo con su parcial (marcando el más rápido), tiempo total, ritmo /100 m, puesto en su distancia y en su categoría e historial de registros (incluidos los anulados, tachados).
 - [ ] Juez principal: corregir la hora de un registro, anular un largo, marcar DNF o DSQ con motivo. Todo queda en el historial.
 
 **J9 · Podio**
 - [ ] Siempre de **un solo evento**. Marcado como "tiempos no oficiales".
-- [ ] **Mini navbar** arriba para cambiar de distancia, solo si el evento tiene 2 o más. Por defecto, la distancia de la oleada actual. Nunca hay podio entre distancias distintas.
+- [ ] **Mini navbar** arriba para cambiar de distancia, solo si el evento tiene 2 o más. Por defecto, la distancia que está controlando el juez. Nunca hay podio entre distancias distintas.
 - [ ] **Filtro de categoría:** Todas, por género (Damas / Varones) o por grupo de edad (las categorías de la distancia). Los puestos se recalculan dentro del filtro.
 - [ ] Cuatro secciones **desplegables**: Natación, Ciclismo, Running y Oficial. Cada una muestra el top 3 en bloques (2-1-3) y, al desplegarla, la lista completa numerada con tiempo y diferencia con el primero. En la V1 solo **Natación** funciona; las otras tres muestran "Próximamente".
 - [ ] Aviso "Recién salió del agua". Animación al reordenarse (Motion `layout`).
-- [ ] Botón **Exportar CSV**: `puesto,dorsal,nombre,distancia,categoria,oleada,largos,parciales,tiempo_natacion,estado`.
+- [ ] Botón **Exportar CSV**: `puesto,dorsal,nombre,distancia,categoria,largos,parciales,tiempo_natacion,estado`.
 
 ## 7. Validaciones y casos borde
 
-- [ ] No se puede largar una oleada sin al menos un nadador asignado.
+- [ ] No se puede largar una distancia sin al menos un nadador asignado.
 - [ ] Aviso (no bloqueo) si hay presentes sin carril al largar.
 - [ ] No se puede sumar un largo por encima del total.
 - [ ] "Abandonó" pide un motivo; no se puede confirmar vacío.
@@ -281,8 +283,8 @@ El detalle, con el mensaje para Claude Code de cada paso, está en `PLAN.md`. Re
 
 1. Proyecto base y piezas de interfaz (con una página `/ui` para verlas).
 2. `data/db.js`, `data/repo/*` y `seed.js` con un evento de prueba completo.
-3. `domain/` con tests: tiempo de oleada con pausas, parciales, tiempo de natación, puestos y validaciones.
-4. J1 → J2 → J3 (login, eventos, etapa y oleada), igual a la demo.
+3. `domain/` con tests: tiempo de natación con pausas, parciales, tiempo de natación, puestos y validaciones.
+4. J1 → J2 → J3 (login, eventos, etapa y distancia), igual a la demo.
 5. J5 Mi carril con gorros.
 6. J6 Largada (cuenta regresiva, detener, reanudar, reiniciar).
 7. J7 Cronómetro.

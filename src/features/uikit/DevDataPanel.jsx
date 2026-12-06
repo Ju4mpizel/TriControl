@@ -14,7 +14,6 @@ function summaryText(s) {
     plural(s.events, 'evento', 'eventos'),
     plural(s.races, 'distancia', 'distancias'),
     plural(s.categories, 'categoría', 'categorías'),
-    plural(s.waves, 'oleada', 'oleadas'),
     plural(s.participants, 'participante', 'participantes'),
     plural(s.users, 'usuario', 'usuarios'),
   ].join(' · ');

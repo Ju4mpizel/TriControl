@@ -29,7 +29,7 @@ describe('parciales', () => {
     expect(splits(res)).toEqual([40_000]);
   });
 
-  it('oleada sin largar: sin largos ni tiempo', () => {
+  it('natación sin largar: sin largos ni tiempo', () => {
     const t = timeline();
     const res = r1([t.lap('r1', 40)]);
     expect(res).toMatchObject({ lapsDone: 0, laps: [], swimMs: null, exited: false });

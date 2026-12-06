@@ -1,7 +1,7 @@
 import { activeEvents, currentAttempt, TIMING } from './timingEvents.js';
 
 /**
- * Reloj de la oleada (SPEC §5). Los tramos entre `WAVE_STOPPED` y `WAVE_RESUMED` no cuentan.
+ * Reloj de la largada (SPEC §5). Los tramos entre `WAVE_STOPPED` y `WAVE_RESUMED` no cuentan.
  *
  * @typedef {'idle' | 'countdown' | 'running' | 'stopped'} ClockStatus
  * @typedef {{ from: number, to: number | null }} Pause `to: null` si sigue detenida.
@@ -14,7 +14,7 @@ import { activeEvents, currentAttempt, TIMING } from './timingEvents.js';
  */
 
 /**
- * Recorre los registros válidos del intento y arma la línea de tiempo de la oleada.
+ * Recorre los registros válidos del intento y arma la línea de tiempo de la largada.
  * Ignora transiciones imposibles (por ejemplo, reanudar sin haber detenido).
  *
  * @param {import('./timingEvents.js').ActiveEvent[]} active Salida de `activeEvents`.
@@ -90,7 +90,7 @@ export function netElapsed(tl, from, to) {
 }
 
 /**
- * Tiempo de la oleada a la hora `at`. 0 si no largó; congelado si está detenida.
+ * Tiempo de la largada a la hora `at`. 0 si no largó; congelado si está detenida.
  * @param {WaveTimeline} tl
  * @param {number} at
  */
@@ -111,9 +111,9 @@ export function countdownRemaining(tl, at) {
 }
 
 /**
- * Todo lo que la pantalla necesita del reloj, a partir de los registros crudos de la oleada.
+ * Todo lo que la pantalla necesita del reloj, a partir de los registros crudos de la largada.
  *
- * @param {import('./timingEvents.js').TimingEvent[]} events Registros de la oleada.
+ * @param {import('./timingEvents.js').TimingEvent[]} events Registros de la largada.
  * @param {number} at Hora actual (de `lib/clock.js`).
  */
 export function getWaveClock(events, at) {

@@ -3,7 +3,7 @@ import { activeEvents, correctedTimes, currentAttempt } from './timingEvents.js'
 import { at, timeline, voided } from './testing/fixtures.js';
 
 describe('currentAttempt', () => {
-  it('es 1 si la oleada nunca se reinició', () => {
+  it('es 1 si la largada nunca se reinició', () => {
     const t = timeline();
     expect(currentAttempt([t.start(0), t.lap('r1', 40)])).toBe(1);
   });

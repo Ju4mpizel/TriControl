@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db.js';
+import { newRecord } from './records.js';
 import { now } from '../../lib/clock.js';
 import { getWaveClock } from '../../domain/waveClock.js';
 import { swimmerResult } from '../../domain/swimmer.js';
@@ -40,18 +41,7 @@ export function useCategories(raceId) {
 }
 
 /**
- * Oleadas de un evento en su orden. `undefined` mientras carga.
- * @param {string | null | undefined} eventId
- */
-export function useWaves(eventId) {
-  return useLiveQuery(
-    async () => (eventId ? db.waves.where('eventId').equals(eventId).sortBy('order') : []),
-    [eventId],
-  );
-}
-
-/**
- * Una oleada. `undefined` mientras carga, `null` si no existe.
+ * Una largada. `undefined` mientras carga, `null` si no existe.
  * @param {string | null | undefined} waveId
  */
 export function useWave(waveId) {
@@ -62,75 +52,122 @@ export function useWave(waveId) {
 }
 
 /**
- * Estado de una oleada para mostrar en listas: el del reloj, o `finished` cuando ya largó y
- * todos sus nadadores asignados salieron del agua o tienen DNS, DNF o DSQ.
- * @typedef {'idle' | 'countdown' | 'running' | 'stopped' | 'finished'} WaveDisplayStatus
- */
-
-/**
- * @param {import('../db.js').Wave} wave
+ * La única largada de una distancia (SPEC §4), lista para guardar junto con la distancia.
+ * Por dentro es una `wave`; la interfaz nunca la muestra como algo aparte.
+ *
  * @param {import('../db.js').Race} race
- * @param {number} lengths
- * @param {number} at
- * @returns {Promise<{ wave: import('../db.js').Wave, swimmers: number, status: WaveDisplayStatus }>}
+ * @param {{ order: number, scheduledStartAt?: number, countdownSeconds?: 3 | 5 | 10 }} options
+ * @param {number} [at] Hora de creación (de `lib/clock.js`).
+ * @returns {import('../db.js').Wave}
  */
-async function waveSummary(wave, race, lengths, at) {
-  const [regs, events, assignments] = await Promise.all([
-    db.registrations.where('waveId').equals(wave.id).toArray(),
-    db.timingEvents.where('waveId').equals(wave.id).toArray(),
-    db.laneAssignments.where('waveId').equals(wave.id).toArray(),
-  ]);
-  const clock = getWaveClock(events, at);
-  let status = clock.status;
-  if (status !== 'idle' && status !== 'countdown') {
-    const assigned = new Set(assignments.map((a) => a.registrationId));
-    const swimmers = regs
-      .filter((r) => assigned.has(r.id))
-      .map((r) => ({
-        status: r.status,
-        exited: swimmerResult(clock.active, r.id, {
-          timeline: clock.timeline,
-          lengthsRequired: lengths,
-          swimDistance: race.swimDistance,
-          minLengthSeconds: race.minLengthSeconds,
-        }).exited,
-      }));
-    if (isWaveFinished(swimmers)) status = 'finished';
-  }
-  return { wave, swimmers: regs.length, status };
+export function newRaceStart(race, { order, scheduledStartAt, countdownSeconds = 5 }, at = now()) {
+  return newRecord(
+    {
+      eventId: race.eventId,
+      raceId: race.id,
+      name: race.name,
+      order,
+      countdownSeconds,
+      ...(scheduledStartAt != null ? { scheduledStartAt } : {}),
+      status: 'idle',
+      attempt: 1,
+    },
+    at,
+  );
 }
 
 /**
- * Oleadas de un evento agrupadas por distancia, para elegir cuál controlar. Cada distancia trae
- * sus largos (distancia de natación / largo de piscina) y cada oleada su cantidad de nadadores
- * y su estado.
+ * La largada de una distancia. `null` si la distancia no tiene.
+ * @param {string} raceId
+ * @returns {Promise<import('../db.js').Wave | null>}
+ */
+export async function getRaceStart(raceId) {
+  const starts = await db.waves.where('raceId').equals(raceId).sortBy('order');
+  return starts[0] ?? null;
+}
+
+/**
+ * Hook de `getRaceStart`. `undefined` mientras carga, `null` si no existe.
+ * @param {string | null | undefined} raceId
+ */
+export function useRaceStart(raceId) {
+  return useLiveQuery(async () => (raceId ? getRaceStart(raceId) : null), [raceId]);
+}
+
+/**
+ * Estado de una largada para mostrar en listas: el del reloj, o `finished` cuando ya largó y
+ * todos sus nadadores asignados salieron del agua o tienen DNS, DNF o DSQ.
+ * @typedef {'idle' | 'countdown' | 'running' | 'stopped' | 'finished'} StartDisplayStatus
+ */
+
+/**
+ * @param {import('../db.js').Wave} start
+ * @param {import('../db.js').Race} race
+ * @param {number} lengths
+ * @param {number} at
+ * @returns {Promise<StartDisplayStatus>}
+ */
+async function startStatus(start, race, lengths, at) {
+  const [regs, events, assignments] = await Promise.all([
+    db.registrations.where('waveId').equals(start.id).toArray(),
+    db.timingEvents.where('waveId').equals(start.id).toArray(),
+    db.laneAssignments.where('waveId').equals(start.id).toArray(),
+  ]);
+  const clock = getWaveClock(events, at);
+  if (clock.status === 'idle' || clock.status === 'countdown') return clock.status;
+  const assigned = new Set(assignments.map((a) => a.registrationId));
+  const swimmers = regs
+    .filter((r) => assigned.has(r.id))
+    .map((r) => ({
+      status: r.status,
+      exited: swimmerResult(clock.active, r.id, {
+        timeline: clock.timeline,
+        lengthsRequired: lengths,
+        swimDistance: race.swimDistance,
+        minLengthSeconds: race.minLengthSeconds,
+      }).exited,
+    }));
+  return isWaveFinished(swimmers) ? 'finished' : clock.status;
+}
+
+/**
+ * @typedef {{
+ *   race: import('../db.js').Race,
+ *   lengths: number | null,
+ *   start: import('../db.js').Wave | null,
+ *   swimmers: number,
+ *   status: StartDisplayStatus,
+ * }} RaceOverview
+ */
+
+/**
+ * Distancias de un evento para elegir cuál controlar: largos (distancia / largo de piscina),
+ * su largada, cuántos nadadores tiene y el estado de la natación.
  *
  * @param {string} eventId
  * @param {number} [at] Hora actual (de `lib/clock.js`).
+ * @returns {Promise<RaceOverview[]>}
  */
-export async function listWaveOverview(eventId, at = now()) {
-  const [races, waves] = await Promise.all([
-    db.races.where('eventId').equals(eventId).sortBy('name'),
-    db.waves.where('eventId').equals(eventId).sortBy('order'),
-  ]);
+export async function listRaceOverview(eventId, at = now()) {
+  const races = await db.races.where('eventId').equals(eventId).sortBy('name');
   return Promise.all(
     races.map(async (race) => {
       const check = checkDistance(race.swimDistance, race.poolLength);
       const lengths = check.ok ? check.lengths : null;
-      const mine = waves.filter((w) => w.raceId === race.id);
-      return {
-        race,
-        lengths,
-        waves: await Promise.all(mine.map((w) => waveSummary(w, race, lengths ?? 0, at))),
-      };
+      const [start, swimmers] = await Promise.all([
+        getRaceStart(race.id),
+        db.registrations.where('raceId').equals(race.id).count(),
+      ]);
+      const status = start ? await startStatus(start, race, lengths ?? 0, at) : 'idle';
+      return { race, lengths, start, swimmers, status };
     }),
   );
 }
 
 /**
- * Hook de `listWaveOverview`. `undefined` mientras carga.
+ * Hook de `listRaceOverview`. `undefined` mientras carga.
  * @param {string | null | undefined} eventId
  */
-export function useWaveOverview(eventId) {
-  return useLiveQuery(async () => (eventId ? listWaveOverview(eventId) : []), [eventId]);
+export function useRaceOverview(eventId) {
+  return useLiveQuery(async () => (eventId ? listRaceOverview(eventId) : []), [eventId]);
 }

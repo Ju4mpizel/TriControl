@@ -1,15 +1,15 @@
-import { CAP_COLORS, capLabel, isNamedCap } from './caps.js';
+import { CAP_COLORS, capLabel, hasCap, isNamedCap } from './caps.js';
 
 /**
  * Paleta de 11 gorros más "+" para un color libre.
  *
  * @param {object} props
- * @param {string} props.value Color actual (nombre o hex).
+ * @param {string | null} [props.value] Color actual (nombre o hex); sin valor, todavía no tiene.
  * @param {(value: string) => void} props.onChange
  * @param {string} [props.label] Nombre accesible del grupo.
  */
 export default function CapPalette({ value, onChange, label = 'Color de gorro' }) {
-  const custom = !isNamedCap(value);
+  const custom = hasCap(value) && !isNamedCap(value);
   const ring = 'outline-2 outline-offset-2 outline-ink';
 
   return (

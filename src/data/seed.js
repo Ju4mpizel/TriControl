@@ -2,11 +2,15 @@ import { newRecord } from './repo/records.js';
 import { defaultDistances } from '../domain/modalities.js';
 import { ageInYear, categoryFor } from '../domain/categories.js';
 import { localDate } from '../domain/dates.js';
+import { newRaceStart } from './repo/waves.js';
 
 /**
  * Datos de prueba (SPEC §1.1):
- * - Evento 1 con una sola distancia Sprint, categorías por género y edad y dos oleadas.
- * - Evento 2 con dos distancias (Olímpico y Súper Sprint) para probar la mini navbar.
+ * - Evento 1 con una sola distancia Sprint, categorías por género y edad y todos los nadadores
+ *   en su única largada.
+ * - Evento 2 con dos distancias (Olímpico y Súper Sprint), cada una con su largada, para probar
+ *   la elección de distancia y la mini navbar.
+ * Sin gorros: los elige el juez en Mi carril.
  * Los correos terminan en `.test` para que nunca se confundan con cuentas reales.
  */
 
@@ -25,7 +29,7 @@ const USERS = [
 ];
 
 // [dorsal, nombre, apellido, género, año de nacimiento, club]
-const DEPARTAMENTAL_WAVE_1 = [
+const DEPARTAMENTAL = [
   ['007', 'Andrea', 'Vargas', 'F', 1998, 'Tri Cocha'],
   ['011', 'Tomás', 'Gutiérrez', 'M', 2001, null],
   ['015', 'Lucía', 'Pérez', 'F', 1995, 'Tri Cocha'],
@@ -39,8 +43,6 @@ const DEPARTAMENTAL_WAVE_1 = [
   ['038', 'Jorge', 'Céspedes', 'M', 1988, 'Club Tunari'],
   ['042', 'María', 'Fernández', 'F', 1996, null],
   ['044', 'Daniela', 'Ortiz', 'F', 2002, 'Tri Cocha'],
-];
-const DEPARTAMENTAL_WAVE_2 = [
   ['047', 'Ricardo', 'Peña', 'M', 1985, 'Club Tunari'],
   ['051', 'Elena', 'Santos', 'F', 1992, null],
   ['055', 'Fernanda', 'Aguilar', 'F', 1984, 'Tri Cocha'],
@@ -116,7 +118,10 @@ export function buildSeed(at) {
     return event;
   };
 
-  const addRace = (event, name, modality, pool) => {
+  // Cada distancia nace con su única largada (SPEC §4): así el seed se arma igual que la
+  // configuración del admin.
+  const raceOrder = {};
+  const addRace = (event, name, modality, { start: [hh, mm], ...pool }) => {
     const race = rec({
       eventId: event.id,
       name,
@@ -128,7 +133,14 @@ export function buildSeed(at) {
       ...pool,
     });
     out.races.push(race);
-    return race;
+    raceOrder[event.id] = (raceOrder[event.id] ?? 0) + 1;
+    const start = newRaceStart(
+      race,
+      { order: raceOrder[event.id], scheduledStartAt: atLocalTime(at, hh, mm) },
+      at,
+    );
+    out.waves.push(start);
+    return { race, start };
   };
 
   const addCategories = (race, defs) =>
@@ -144,26 +156,7 @@ export function buildSeed(at) {
       return c;
     });
 
-  const waveOrder = {};
-  const addWave = (event, race, defaultCapColor, [hh, mm]) => {
-    waveOrder[event.id] = (waveOrder[event.id] ?? 0) + 1;
-    const order = waveOrder[event.id];
-    const w = rec({
-      eventId: event.id,
-      raceId: race.id,
-      name: `Oleada ${order}`,
-      order,
-      defaultCapColor,
-      countdownSeconds: 5,
-      scheduledStartAt: atLocalTime(at, hh, mm),
-      status: 'idle',
-      attempt: 1,
-    });
-    out.waves.push(w);
-    return w;
-  };
-
-  const enroll = (event, race, categories, wave, rows) => {
+  const enroll = (event, { race, start }, categories, rows) => {
     for (const [bib, firstName, lastName, gender, birthYear, club] of rows) {
       const p = rec({ firstName, lastName, gender, birthYear, ...(club ? { club } : {}) });
       out.participants.push(p);
@@ -174,7 +167,7 @@ export function buildSeed(at) {
           raceId: race.id,
           participantId: p.id,
           categoryId: category.id,
-          waveId: wave.id,
+          waveId: start.id,
           bib,
           status: 'registered',
         }),
@@ -182,13 +175,15 @@ export function buildSeed(at) {
     }
   };
 
-  // Evento 1: una sola distancia (la interfaz no muestra el nivel de distancia).
+  // Evento 1: una sola distancia (la interfaz no muestra el nivel de distancia y entra directo
+  // a las pestañas), con todos los nadadores en su única largada.
   const departamental = addEvent('Triatlón Departamental', 'Cochabamba');
   const sprint = addRace(departamental, 'Sprint', 'sprint', {
     poolLength: 50,
     minLengthSeconds: 20,
+    start: [7, 0],
   });
-  const sprintCats = addCategories(sprint, [
+  const sprintCats = addCategories(sprint.race, [
     ['Damas 18–29', 'F', 18, 29],
     ['Damas 30–39', 'F', 30, 39],
     ['Damas 40+', 'F', 40, null],
@@ -196,30 +191,30 @@ export function buildSeed(at) {
     ['Varones 30–39', 'M', 30, 39],
     ['Varones 40+', 'M', 40, null],
   ]);
-  const w1 = addWave(departamental, sprint, 'Amarillo', [7, 0]);
-  const w2 = addWave(departamental, sprint, 'Naranja', [7, 20]);
-  enroll(departamental, sprint, sprintCats, w1, DEPARTAMENTAL_WAVE_1);
-  enroll(departamental, sprint, sprintCats, w2, DEPARTAMENTAL_WAVE_2);
+  enroll(departamental, sprint, sprintCats, DEPARTAMENTAL);
 
-  // Evento 2: dos distancias, y una de ellas en piscina de 25 m.
+  // Evento 2: dos distancias, cada una con su largada, y una de ellas en piscina de 25 m.
   const valle = addEvent('Copa Valle', 'Sacaba');
-  const olympic = addRace(valle, 'Olímpico', 'olympic', { poolLength: 50, minLengthSeconds: 20 });
+  const olympic = addRace(valle, 'Olímpico', 'olympic', {
+    poolLength: 50,
+    minLengthSeconds: 20,
+    start: [8, 0],
+  });
   const superSprint = addRace(valle, 'Súper Sprint', 'super_sprint', {
     poolLength: 25,
     minLengthSeconds: 10,
+    start: [9, 0],
   });
-  const olyCats = addCategories(olympic, [
+  const olyCats = addCategories(olympic.race, [
     ['Damas', 'F'],
     ['Varones', 'M'],
   ]);
-  const ssCats = addCategories(superSprint, [
+  const ssCats = addCategories(superSprint.race, [
     ['Damas', 'F'],
     ['Varones', 'M'],
   ]);
-  const w3 = addWave(valle, olympic, 'Verde', [8, 0]);
-  const w4 = addWave(valle, superSprint, 'Celeste', [9, 0]);
-  enroll(valle, olympic, olyCats, w3, VALLE_OLYMPIC);
-  enroll(valle, superSprint, ssCats, w4, VALLE_SUPER_SPRINT);
+  enroll(valle, olympic, olyCats, VALLE_OLYMPIC);
+  enroll(valle, superSprint, ssCats, VALLE_SUPER_SPRINT);
 
   return out;
 }

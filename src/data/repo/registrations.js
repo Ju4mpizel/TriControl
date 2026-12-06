@@ -5,7 +5,7 @@ import { newRecord, RepoError } from './records.js';
 
 /**
  * Inscribe a un participante en una distancia del evento.
- * Falla con `BIB_TAKEN` si el dorsal ya existe, o si la oleada o la categoría son de otra
+ * Falla con `BIB_TAKEN` si el dorsal ya existe, o si la largada o la categoría son de otra
  * distancia (`WAVE_OTHER_RACE`, `CATEGORY_OTHER_RACE`).
  *
  * @param {{ eventId: string, raceId: string, participantId: string, categoryId: string, waveId: string, bib: string, capColor?: string }} input
@@ -29,7 +29,7 @@ export function createRegistration(input) {
 }
 
 /**
- * Inscripciones de una oleada con los datos del participante. `undefined` mientras carga.
+ * Inscripciones de una largada con los datos del participante. `undefined` mientras carga.
  * @param {string | null | undefined} waveId
  */
 export function useWaveRegistrations(waveId) {

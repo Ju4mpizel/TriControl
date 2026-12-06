@@ -18,13 +18,21 @@ export const CAP_COLORS = [
 
 /**
  * Un gorro se guarda por nombre ("Amarillo") o, si es libre, como hex ("#12AB34").
- * @param {string} value
+ * Sin valor, el nadador todavía no tiene gorro asignado.
+ * @param {string | null | undefined} value
  * @returns {boolean}
  */
 export const isNamedCap = (value) => CAP_COLORS.some((c) => c.name === value);
 
-/** @param {string} value @returns {string} Color para pintar. */
-export const capHex = (value) => CAP_COLORS.find((c) => c.name === value)?.hex ?? value;
+/** @param {string | null | undefined} value @returns {boolean} ¿Ya tiene gorro? */
+export const hasCap = (value) => Boolean(value);
 
-/** @param {string} value @returns {string} Nombre para leer en pantalla. */
-export const capLabel = (value) => (isNamedCap(value) ? value : 'personalizado');
+/** @param {string | null | undefined} value @returns {string | null} Color para pintar. */
+export const capHex = (value) =>
+  hasCap(value) ? (CAP_COLORS.find((c) => c.name === value)?.hex ?? value) : null;
+
+/** @param {string | null | undefined} value @returns {string} Nombre para leer en pantalla. */
+export const capLabel = (value) => {
+  if (!hasCap(value)) return 'Sin gorro';
+  return isNamedCap(value) ? value : 'personalizado';
+};

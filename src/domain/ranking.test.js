@@ -63,7 +63,7 @@ describe('rankRows', () => {
     expect(res).toHaveLength(5);
   });
 
-  it('oleada sin largar: nadie tiene puesto', () => {
+  it('natación sin largar: nadie tiene puesto', () => {
     const res = rankRows([row('a', null, { status: 'registered' }), row('b', null)]);
     expect(res.map((r) => r.place)).toEqual([null, null]);
   });

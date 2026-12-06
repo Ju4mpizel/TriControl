@@ -2,15 +2,14 @@ import { useNavigate, useOutletContext, useParams } from 'react-router';
 import { motion } from 'motion/react';
 import { Bike, Footprints, Waves } from 'lucide-react';
 import { useEvent, useMyRole } from '../../data/repo/events.js';
-import { useWaveOverview } from '../../data/repo/waves.js';
-import { useSessionStore } from '../../app/useSessionStore.js';
+import { useRaceOverview } from '../../data/repo/waves.js';
 import { useUiStore } from '../../app/useUiStore.js';
 import { usePhase } from '../../app/usePhase.js';
 import Screen from '../../components/ui/Screen.jsx';
 import TopBar from '../../components/ui/TopBar.jsx';
 import NotFound from './NotFound.jsx';
-import { allWaves, swimDetail } from './swimSummary.js';
-import { waveHomePath } from './wavePaths.js';
+import { swimDetail } from './swimSummary.js';
+import { racePath } from './racePaths.js';
 
 const PHASES = [
   { id: 'swim', name: 'Natación', color: '#4F8CFF', icon: Waves, enabled: true },
@@ -26,9 +25,8 @@ export default function StagePage() {
   const navigate = useNavigate();
   const event = useEvent(eventId);
   const role = useMyRole(eventId, user.id);
-  const races = useWaveOverview(eventId);
+  const races = useRaceOverview(eventId);
   const setPhase = useUiStore((s) => s.setPhase);
-  const selectWave = useSessionStore((s) => s.selectWave);
 
   if (event === undefined || role === undefined || races === undefined) return null;
   if (!event || !role) {
@@ -43,10 +41,9 @@ export default function StagePage() {
 
   const chooseSwim = () => {
     setPhase('swim');
-    const waves = allWaves(races);
-    if (waves.length === 1) {
-      selectWave(event.id, waves[0].wave.id);
-      navigate(waveHomePath(waves[0].wave.id));
+    // Con una sola distancia, directo a las pestañas; con varias, se elige cuál.
+    if (races.length === 1) {
+      navigate(racePath(races[0].race.id));
     } else {
       navigate(`/eventos/${event.id}/natacion`);
     }

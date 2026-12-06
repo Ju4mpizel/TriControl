@@ -8,6 +8,7 @@ App para que los jueces de un triatlón cronometren a los competidores desde sus
 2. Abre la demo `docs/demo/index.html` (`pnpm dlx serve docs/demo`). **Es la referencia visual y de flujo de toda la app.** Las pantallas deben verse y comportarse como ella, salvo que el SPEC diga otra cosa.
 3. **Antes de programar un paso, describe en 5 líneas qué verá el usuario en pantalla al terminarlo y espera su aprobación.**
 4. Haz un paso a la vez. No adelantes pantallas de pasos siguientes.
+5. Las ideas nuevas que no estén en el SPEC van a `IDEAS.md` y no se programan sin aprobación.
 
 ## Stack
 
@@ -42,13 +43,14 @@ Un paso está terminado cuando `pnpm lint`, `pnpm test` y `pnpm build` pasan sin
 
 ```
 PLAN.md                 orden de construcción, prompts y tabla de estado
+IDEAS.md                ideas fuera del SPEC, para decidir más adelante
 docs/
 └─ demo/                demo HTML de referencia (no se modifica)
 src/
 ├─ app/                 router, layout, providers, tema por etapa
 ├─ features/
 │  ├─ auth/             login (J1)
-│  ├─ events/           mis eventos y etapa/oleada (J2, J3)
+│  ├─ events/           mis eventos, etapa y distancia (J2, J3)
 │  ├─ checkin/          llamado de lista (J4)
 │  ├─ swim/             mi carril, largada, cronómetro (J5, J6, J7)
 │  ├─ participants/     lista y ficha (J8)

@@ -27,12 +27,12 @@ describe('checkDistance', () => {
 });
 
 describe('canAddLap', () => {
-  it('oleada sin largar: no se puede sumar', () => {
+  it('natación sin largar: no se puede sumar', () => {
     expect(canAddLap('idle', swimmer(0))).toMatchObject({ ok: false, code: 'WAVE_NOT_STARTED' });
     expect(canAddLap('countdown', swimmer(0)).code).toBe('WAVE_NOT_STARTED');
   });
 
-  it('oleada detenida: bloqueado con mensaje claro', () => {
+  it('largada detenida: bloqueado con mensaje claro', () => {
     expect(canAddLap('stopped', swimmer(2))).toMatchObject({ ok: false, code: 'WAVE_STOPPED' });
   });
 
@@ -61,7 +61,7 @@ describe('canExit', () => {
     expect(canExit('running', swimmer(6, true)).code).toBe('ALREADY_OUT');
   });
 
-  it('bloqueado si la oleada no corre', () => {
+  it('bloqueado si la largada no corre', () => {
     expect(canExit('stopped', swimmer(6)).code).toBe('WAVE_STOPPED');
     expect(canExit('idle', swimmer(6)).code).toBe('WAVE_NOT_STARTED');
   });
@@ -105,7 +105,7 @@ describe('isWaveFinished', () => {
     ).toBe(false);
   });
 
-  it('una oleada sin nadadores no está terminada', () => {
+  it('una largada sin nadadores no está terminada', () => {
     expect(isWaveFinished([])).toBe(false);
   });
 });

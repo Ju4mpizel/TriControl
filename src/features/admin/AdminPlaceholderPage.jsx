@@ -27,7 +27,7 @@ export default function AdminPlaceholderPage() {
         subtitle={event.location}
       />
       <EmptyState className="mt-2">
-        Aquí vas a configurar distancias, categorías, oleadas, participantes y jueces.
+        Aquí vas a configurar distancias, categorías, participantes y jueces.
         <br />
         La administración llega en el paso 11.
       </EmptyState>
