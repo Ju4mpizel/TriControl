@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '../db.js';
-import { localDate } from '../seed.js';
+import { localDate } from '../../domain/dates.js';
 import { checkDistance } from '../../domain/validation.js';
 import { ageInYear } from '../../domain/categories.js';
 import { clearAllData, loadSeed } from './devData.js';

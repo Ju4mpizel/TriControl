@@ -199,22 +199,22 @@ Todo con tests en Vitest.
 ### Juez
 
 **J1 · Login** (igual a la demo)
-- [ ] Ícono de triatlón (`docs/demo/tri.png`) en la esquina superior derecha, logo y nombre TriControl, círculos decorativos abajo.
-- [ ] Campos de correo y contraseña y botón "Ingresar". En la V1 la contraseña no se valida: el correo debe existir en `users`; si no, error claro.
-- [ ] "Cuentas de prueba": un botón por usuario del seed, con nombre y rol.
-- [ ] La sesión se guarda en el dispositivo; al reabrir la app entra directo a J2.
-- [ ] En un rincón discreto: cargar o borrar los datos de prueba, y el aviso "Datos de prueba" cuando están cargados.
+- [x] Ícono de triatlón (`docs/demo/tri.png`) en la esquina superior derecha, logo y nombre TriControl, círculos decorativos abajo.
+- [x] Campos de correo y contraseña y botón "Ingresar". En la V1 la contraseña no se valida: el correo debe existir en `users`; si no, error claro.
+- [x] "Cuentas de prueba": un botón por usuario del seed, con nombre y rol.
+- [x] La sesión se guarda en el dispositivo; al reabrir la app entra directo a J2.
+- [x] En un rincón discreto: cargar o borrar los datos de prueba, y el aviso "Datos de prueba" cuando están cargados.
 
 **J2 · Mis eventos**
-- [ ] "Hola, [nombre]" y botón para cerrar sesión.
-- [ ] "Tus eventos": tarjetas con fecha, nombre, lugar y etiqueta de rol ("Juez" o "Juez principal"). Agrupadas en Hoy, Próximos y Anteriores.
-- [ ] **Siempre se muestra** (no se salta aunque haya un solo evento).
+- [x] "Hola, [nombre]" y botón para cerrar sesión.
+- [x] "Tus eventos": tarjetas con fecha, nombre, lugar y etiqueta de rol ("Juez" o "Juez principal"). Agrupadas en Hoy, Próximos y Anteriores.
+- [x] **Siempre se muestra** (no se salta aunque haya un solo evento).
 - [ ] Si el usuario es admin, botón "Administrar" que lleva a A1.
 
 **J3 · Etapa**
-- [ ] Título "¿Dónde vas a estar?" con tres tarjetas grandes: Natación habilitada; Ciclismo y Running como "Próximamente".
-- [ ] Al elegir Natación, la app toma el acento azul (`data-phase="swim"`) con una transición suave.
-- [ ] Luego "¿Qué oleada vas a controlar?": cada oleada con nombre, distancia (solo si hay más de una), n.º de nadadores, gorro con su nombre ("gorro amarillo"), hora de largada y estado (Sin largar / En curso / Terminada). Si hay una sola, entra directo.
+- [x] Título "¿Dónde vas a estar?" con tres tarjetas grandes: Natación habilitada; Ciclismo y Running como "Próximamente".
+- [x] Al elegir Natación, la app toma el acento azul (`data-phase="swim"`) con una transición suave.
+- [x] Luego "¿Qué oleada vas a controlar?": cada oleada con nombre, distancia (solo si hay más de una), n.º de nadadores, gorro con su nombre ("gorro amarillo"), hora de largada y estado (Sin largar / En curso / Terminada). Si hay una sola, entra directo.
 - [ ] Al elegir oleada: juez principal va a J4 (Llamado de lista); juez va a J5 (Mi carril).
 
 **J4 · Llamado de lista**

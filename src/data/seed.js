@@ -1,6 +1,7 @@
 import { newRecord } from './repo/records.js';
 import { defaultDistances } from '../domain/modalities.js';
 import { ageInYear, categoryFor } from '../domain/categories.js';
+import { localDate } from '../domain/dates.js';
 
 /**
  * Datos de prueba (SPEC §1.1):
@@ -69,16 +70,6 @@ const VALLE_SUPER_SPRINT = [
   ['205', 'Julia', 'Rivero', 'F', 2001, null],
   ['206', 'Tadeo', 'Encinas', 'M', 2003, null],
 ];
-
-/**
- * Fecha local `YYYY-MM-DD` (no UTC: a las 21:00 en Bolivia sigue siendo "hoy").
- * @param {number} ms
- */
-export function localDate(ms) {
-  const d = new Date(ms);
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
 
 /**
  * Milisegundos de una hora local del mismo día que `ms`.

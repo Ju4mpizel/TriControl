@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 
 /**
@@ -10,6 +11,8 @@ import { AnimatePresence, motion } from 'motion/react';
  * @param {string} props.title
  * @param {string} [props.description]
  * @param {React.ReactNode} [props.children] Acciones (normalmente dos botones).
+ *
+ * Se dibuja en `document.body` para que ninguna transición de pantalla lo descoloque.
  */
 export default function Sheet({ open, onClose, title, description, children }) {
   const titleId = useId();
@@ -25,7 +28,7 @@ export default function Sheet({ open, onClose, title, description, children }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -57,6 +60,7 @@ export default function Sheet({ open, onClose, title, description, children }) {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

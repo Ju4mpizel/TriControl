@@ -32,3 +32,38 @@ export function useUsers() {
     [],
   );
 }
+
+/**
+ * Rol que muestra la app para un usuario: administración, juez principal (si lo es en algún
+ * evento) o juez.
+ * @typedef {'admin' | 'head_judge' | 'judge' | null} AppRole
+ */
+
+const ROLE_ORDER = { admin: 0, head_judge: 1, judge: 2 };
+
+/**
+ * Cuentas del dispositivo para entrar con un toque en la pantalla de ingreso: cada usuario con
+ * su rol. Primero administración, después juez principal y jueces, por nombre.
+ * @returns {Promise<{ user: import('../db.js').User, role: AppRole }[]>}
+ */
+export async function listTestAccounts() {
+  const [users, staff] = await Promise.all([db.users.toArray(), db.eventStaff.toArray()]);
+  const roleOf = (user) => {
+    if (user.globalRole === 'admin') return 'admin';
+    const mine = staff.filter((s) => s.userId === user.id);
+    if (mine.some((s) => s.role === 'head_judge')) return 'head_judge';
+    return mine.length ? 'judge' : null;
+  };
+  return users
+    .map((user) => ({ user, role: roleOf(user) }))
+    .sort(
+      (a, b) =>
+        (ROLE_ORDER[a.role] ?? 9) - (ROLE_ORDER[b.role] ?? 9) ||
+        a.user.name.localeCompare(b.user.name, 'es'),
+    );
+}
+
+/** Hook de `listTestAccounts`. `undefined` mientras carga. */
+export function useTestAccounts() {
+  return useLiveQuery(listTestAccounts, []);
+}

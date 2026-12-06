@@ -2,10 +2,14 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { motion } from 'motion/react';
 import { useUiStore } from './useUiStore.js';
+import { useToastStore } from './useToastStore.js';
+import Toast from '../components/ui/Toast.jsx';
 
 export default function AppLayout() {
   const phase = useUiStore((s) => s.phase);
   const { pathname } = useLocation();
+  const toast = useToastStore((s) => s.toast);
+  const clearToast = useToastStore((s) => s.clearToast);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -29,6 +33,7 @@ export default function AppLayout() {
       >
         <Outlet />
       </motion.div>
+      <Toast toast={toast} onDone={clearToast} />
     </div>
   );
 }

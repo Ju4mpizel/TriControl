@@ -17,7 +17,7 @@ Para abrir la demo de referencia: `pnpm dlx serve docs/demo`.
 | 1 | Proyecto base y piezas de interfaz | ✅ Hecho |
 | 2 | Datos locales y datos de prueba | ✅ Hecho |
 | 3 | Lógica de tiempos | ✅ Hecho |
-| 4 | Login, eventos, etapa y oleada (J1, J2, J3) | ⬜ Pendiente |
+| 4 | Login, eventos, etapa y oleada (J1, J2, J3) | ✅ Hecho |
 | 5 | Mi carril con gorros (J5) | ⬜ Pendiente |
 | 6 | Largada (J6) | ⬜ Pendiente |
 | 7 | Cronómetro (J7) | ⬜ Pendiente |
