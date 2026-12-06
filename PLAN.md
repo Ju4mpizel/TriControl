@@ -58,10 +58,15 @@ Luego abre Claude Code en esa carpeta.
 
 ## Paso 2 · Datos locales y datos de prueba
 
-**Vas a ver:** en `/ui`, un panelcito "Datos de prueba" con botones Cargar y Borrar y un resumen (1 evento, 2 categorías, 2 oleadas, 25 participantes, 6 usuarios).
+**Vas a ver:** en `/ui`, un panel "Datos de prueba" con botones Cargar (Recargar) y Borrar (con confirmación) y un resumen en vivo: 2 eventos · 3 distancias · 10 categorías · 4 oleadas · 37 participantes · 6 usuarios.
 
 **Mensaje:**
-> Paso 2: `data/db.js` con el esquema de la sección 4 del SPEC, los repos en `data/repo/` (con hooks basados en `useLiveQuery` que devuelvan `undefined` mientras cargan y `null` si no existe) y `seed.js`: un evento de hoy con 2 categorías de piscina 50 m (Sprint 750 m = 15 largos y Súper Sprint 300 m = 6 largos, 6 carriles, máx. 5), 2 oleadas (gorro amarillo y naranja, cuenta regresiva 5 s), ~25 participantes y usuarios: 1 admin, 1 juez principal y 4 jueces, cada uno con correo. Tests de las restricciones (dorsal único, un carril por nadador, máximo por carril). Agrega en `/ui` el panel para cargar o borrar el seed. Explícame primero en 5 líneas.
+> Paso 2: `data/db.js` con el esquema de la sección 4 del SPEC (Evento → Distancia `races` → Categoría), los repos en `data/repo/` (con hooks basados en `useLiveQuery` que devuelvan `undefined` mientras cargan y `null` si no existe) y `seed.js`:
+> - Evento 1 "Triatlón Departamental" (hoy): una sola distancia Sprint (750 m = 15 largos, piscina 50 m, 6 carriles, máx. 5), 6 categorías por género y edad (Damas/Varones 18–29, 30–39, 40+) y 2 oleadas (07:00 gorro amarillo, 07:20 gorro naranja, cuenta regresiva 5 s) con 25 nadadores.
+> - Evento 2 "Copa Valle" (hoy): Olímpico (1500 m = 30 largos en 50 m) y Súper Sprint (350 m = 14 largos en 25 m), una oleada cada uno, 12 nadadores.
+> - Usuarios: 1 admin, 1 juez principal y 4 jueces con correo `@tricontrol.test`, asignados (`eventStaff`) a los dos eventos.
+>
+> Tests de las restricciones (dorsal único por evento, un carril por nadador, máximo por carril de la distancia, oleada y categoría de la misma distancia) usando `fake-indexeddb`. Agrega en `/ui` el panel para cargar o borrar el seed. Explícame primero en 5 líneas.
 
 **Comprobar:** cargar y borrar funcionan; `pnpm test` pasa.
 **Commit:** `feat: base de datos local, repos y datos de prueba`
@@ -73,7 +78,7 @@ Luego abre Claude Code en esa carpeta.
 **Vas a ver:** nada nuevo en pantalla. Es el motor: todos los cálculos con tests.
 
 **Mensaje:**
-> Paso 3: lógica pura en `src/domain/` según la sección 5 del SPEC (respeta todas sus reglas: pausas, reinicios, correcciones que se pueden anular y vuelven a la hora anterior, empates a la décima, truncar). Necesito: estado de la oleada, tiempo transcurrido con pausas, cuenta regresiva restante, parciales por nadador (con largo más rápido y aviso de doble toque), tiempo de natación, ritmo /100 m, puestos por categoría, filtro de registros válidos, validaciones y formatos. Tests obligatorios: pausa dentro de un largo, reinicio, deshacer, corrección, anular corrección, empate a la décima y oleada sin largar. Horas fijas en las fixtures. Explícame primero qué archivos vas a crear.
+> Paso 3: lógica pura en `src/domain/` según la sección 5 del SPEC (respeta todas sus reglas: pausas, reinicios, correcciones que se pueden anular y vuelven a la hora anterior, empates a la décima, truncar). Necesito: estado de la oleada, tiempo transcurrido con pausas, cuenta regresiva restante, parciales por nadador (con largo más rápido y aviso de doble toque), tiempo de natación, ritmo /100 m, puestos por distancia (con filtro por género o categoría), filtro de registros válidos, validaciones (incluida `checkDistance`: 350/50 = 7 largos, 310/50 inválido), modalidades con sus distancias por defecto y formatos (`mm:ss.d`, parcial `0:41.2`, ritmo y diferencia). Tests obligatorios: pausa dentro de un largo, reinicio, deshacer, corrección, anular corrección, empate a la décima y oleada sin largar. Horas fijas en las fixtures. Explícame primero qué archivos vas a crear.
 
 **Comprobar:** `pnpm test` pasa; pídele que te muestre los nombres de los tests de pausas y reinicios.
 **Commit:** `feat: lógica de tiempos, parciales, puestos y validaciones`
@@ -118,10 +123,10 @@ Luego abre Claude Code en esa carpeta.
 
 ## Paso 7 · Cronómetro (J7)
 
-**Vas a ver:** la pestaña Cronómetro como en la demo: reloj con olas, una fila por nadador con gorro, `+1` por largo con su tiempo, Salida, Deshacer y bloqueo si la oleada está detenida.
+**Vas a ver:** la pestaña Cronómetro como en la demo: reloj con olas, una fila por nadador con gorro, `+1` por largo con su tiempo, Salida, Abandonó, Deshacer, bloqueo si la oleada está detenida y, debajo, la lista "Terminaron natación".
 
 **Mensaje:**
-> Paso 7: J7 · Cronómetro, como la demo. Cada `+1` es un LAP; muestra "Largo n en m:ss.d"; aviso de último largo; con todos los largos el botón pasa a Salida (SWIM_EXIT) y muestra tiempo y puesto; aviso de posible doble toque con opción de anular; Deshacer anula el último registro propio; todo bloqueado si no largó o está detenida. Animación de barra que se llena y pulso en la fila. Explícame primero en 5 líneas.
+> Paso 7: J7 · Cronómetro, como la demo. Cada `+1` es un LAP; muestra "Largo n en m:ss.d"; aviso de último largo; con todos los largos el botón pasa a Salida (SWIM_EXIT) y muestra tiempo y puesto; aviso de posible doble toque con opción de anular; Deshacer anula el último registro propio; todo bloqueado si no largó o está detenida. Opción "Abandonó" por nadador (motivo obligatorio, `STATUS_CHANGED` con DNF). Debajo, la lista "Terminaron natación" (gorro, dorsal, nombre, tiempo y puesto en su distancia); al tocar uno, un Sheet con cada largo y su parcial, el más rápido marcado, total y ritmo /100 m. Animación de barra que se llena y pulso en la fila. Explícame primero en 5 líneas.
 
 **Comprobar:** haz una carrera completa de 5 nadadores con un cronómetro de mano al lado y compara tiempos.
 **Commit:** `feat: cronómetro con largos, parciales y salida`
@@ -130,10 +135,10 @@ Luego abre Claude Code en esa carpeta.
 
 ## Paso 8 · Podio (J9)
 
-**Vas a ver:** el podio por categoría como en la demo, que se reordena solo, y un botón para exportar CSV.
+**Vas a ver:** el podio de un evento como en la demo: mini navbar de distancias (solo si hay 2 o más), filtro de categoría (Todas, Damas, Varones o grupo de edad), cuatro secciones desplegables (Natación funcionando; Ciclismo, Running y Oficial en "Próximamente"), que se reordena solo, y un botón para exportar CSV.
 
 **Mensaje:**
-> Paso 8: J9 · Podio como la demo, por categoría, con "Recién salió del agua", columnas que suben al entrar, reordenamiento animado con `layout` y Exportar CSV con las columnas del SPEC. Explícame primero en 5 líneas.
+> Paso 8: J9 · Podio como la demo y la sección J9 del SPEC. Siempre de un solo evento. Mini navbar arriba para cambiar de distancia, solo con 2 o más distancias; por defecto, la de la oleada actual. Filtro de categoría: Todas, por género o por grupo de edad, recalculando puestos dentro del filtro (`rankRace` de `domain/ranking.js`). Cuatro secciones desplegables: Natación, Ciclismo, Running y Oficial; cada una muestra el top 3 en bloques (2-1-3) y, desplegada, la lista completa numerada con tiempo y diferencia con el primero; en la V1 solo Natación funciona y las demás dicen "Próximamente". "Recién salió del agua", columnas que suben al entrar, reordenamiento animado con `layout` y Exportar CSV con las columnas del SPEC (incluida `distancia`). Pruébalo con los dos eventos del seed (con una y con dos distancias). Explícame primero en 5 líneas.
 
 **Commit:** `feat: podio en vivo y exportación CSV`
 
@@ -163,12 +168,12 @@ Luego abre Claude Code en esa carpeta.
 
 ## Paso 11 · Administración (A1–A5)
 
-**Vas a ver:** el admin crea un triatlón completo desde cero: evento, categorías ("300 m = 6 largos"), oleadas con gorro, participantes (manual o CSV) y jueces.
+**Vas a ver:** el admin crea un triatlón completo desde cero: evento, distancias (eligiendo la modalidad, que rellena natación, ciclismo y running; piscina con "750 m = 15 largos"), categorías por género y edad, oleadas con distancia, hora y gorro, participantes (manual o CSV) y jueces.
 
 **Mensaje:**
-> Paso 11: pantallas A1 a A5 del SPEC, con el mismo estilo. Importar CSV con vista previa y errores por fila antes de confirmar. Explícame primero en 5 líneas.
+> Paso 11: pantallas A1 a A5 del SPEC, con el mismo estilo. A2 · Distancias y categorías: modalidad con distancias por defecto (`domain/modalities.js`) editables, piscina con validación `checkDistance` y largos en vivo, y dentro de cada distancia sus categorías (nombre, género, rango de edad). Si el evento tiene una sola distancia, la interfaz no muestra ese nivel. A3: oleadas con distancia (si hay más de una), hora programada, gorro y cuenta regresiva. A4: alta manual y CSV (`dorsal,nombre,apellido,distancia,categoria,oleada,genero,club`; `distancia` opcional con una sola), sugiriendo la categoría por género y edad (`categoryFor`), con vista previa y errores por fila antes de confirmar. A5: jueces y juez principal. Explícame primero en 5 líneas.
 
-**Commit:** `feat: administración de eventos, categorías, oleadas, participantes y jueces`
+**Commit:** `feat: administración de eventos, distancias, categorías, oleadas, participantes y jueces`
 
 ---
 
