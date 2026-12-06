@@ -1,8 +1,17 @@
 /**
- * Puestos por categoría (SPEC §5). No hay ranking entre categorías con distancias distintas.
+ * Puestos (SPEC §5). Se ordena siempre dentro de una distancia, nunca entre distancias
+ * distintas. Con filtro de género o de categoría, el puesto se recalcula dentro del grupo.
  *
- * @typedef {{ registrationId: string, categoryId: string, swimMs: number | null, status: import('../data/db.js').RegistrationStatus }} RankInput
+ * @typedef {{
+ *   registrationId: string,
+ *   raceId: string,
+ *   categoryId: string,
+ *   gender?: 'F' | 'M',
+ *   swimMs: number | null,
+ *   status: import('../data/db.js').RegistrationStatus,
+ * }} RankInput
  * @typedef {RankInput & { place: number | null, gapMs: number | null }} RankRow
+ * @typedef {{ kind: 'all' } | { kind: 'gender', gender: 'F' | 'M' } | { kind: 'category', categoryId: string }} PodiumFilter
  */
 
 const OUT_OF_RANKING = new Set(['dns', 'dnf', 'dsq']);
@@ -10,14 +19,17 @@ const OUT_OF_RANKING = new Set(['dns', 'dnf', 'dsq']);
 /** Los empates se deciden a la décima, la misma precisión que se muestra. */
 const tenths = (ms) => Math.floor(ms / 100);
 
+/** Sin filtro: todos los de la distancia. */
+export const ALL = /** @type {const} */ ({ kind: 'all' });
+
 /**
- * Ordena una categoría. Mismo tiempo a la décima = mismo puesto, y el siguiente salta
+ * Ordena un grupo. Mismo tiempo a la décima = mismo puesto, y el siguiente salta
  * (1, 1, 3). Sin tiempo o con DNS/DNF/DSQ: al final, sin puesto ni diferencia.
  *
- * @param {RankInput[]} rows Nadadores de una sola categoría.
+ * @param {RankInput[]} rows
  * @returns {RankRow[]}
  */
-export function rankCategory(rows) {
+export function rankRows(rows) {
   const ranked = rows
     .filter((r) => r.swimMs != null && !OUT_OF_RANKING.has(r.status))
     .sort((a, b) => tenths(a.swimMs) - tenths(b.swimMs));
@@ -35,15 +47,24 @@ export function rankCategory(rows) {
 }
 
 /**
- * Agrupa por categoría y ordena cada una.
- * @param {RankInput[]} rows
- * @returns {Map<string, RankRow[]>} categoryId → filas ordenadas.
+ * ¿La fila entra en el filtro?
+ * @param {RankInput} row
+ * @param {PodiumFilter} filter
  */
-export function rankByCategory(rows) {
-  const groups = new Map();
-  for (const r of rows) {
-    if (!groups.has(r.categoryId)) groups.set(r.categoryId, []);
-    groups.get(r.categoryId).push(r);
-  }
-  return new Map([...groups].map(([id, list]) => [id, rankCategory(list)]));
+export function matchesFilter(row, filter) {
+  if (filter.kind === 'gender') return row.gender === filter.gender;
+  if (filter.kind === 'category') return row.categoryId === filter.categoryId;
+  return true;
+}
+
+/**
+ * Podio de una distancia, opcionalmente filtrado por género o categoría.
+ *
+ * @param {RankInput[]} rows Inscritos del evento (pueden ser de varias distancias).
+ * @param {string} raceId Distancia a mostrar.
+ * @param {PodiumFilter} [filter]
+ * @returns {RankRow[]}
+ */
+export function rankRace(rows, raceId, filter = ALL) {
+  return rankRows(rows.filter((r) => r.raceId === raceId && matchesFilter(r, filter)));
 }

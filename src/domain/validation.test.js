@@ -1,21 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { canAddLap, canExit, canStartWave, isWaveFinished, lengthsRequired } from './validation.js';
+import { canAddLap, canExit, canStartWave, checkDistance, isWaveFinished } from './validation.js';
 
 const swimmer = (lapsDone, exited = false) => ({ lapsDone, lengthsRequired: 6, exited });
 
-describe('lengthsRequired', () => {
-  it('300 m en piscina de 50 m son 6 largos', () => {
-    expect(lengthsRequired(300, 50)).toEqual({ ok: true, lengths: 6 });
-    expect(lengthsRequired(750, 50)).toEqual({ ok: true, lengths: 15 });
+describe('checkDistance', () => {
+  it.each([
+    [300, 50, 6],
+    [350, 50, 7],
+    [750, 50, 15],
+    [1500, 50, 30],
+    [1900, 50, 38],
+    [3800, 50, 76],
+    [350, 25, 14],
+  ])('%i m en piscina de %i m son %i largos', (distance, pool, lengths) => {
+    expect(checkDistance(distance, pool)).toEqual({ ok: true, lengths });
   });
 
-  it('rechaza una distancia que no es múltiplo', () => {
-    expect(lengthsRequired(310, 50)).toMatchObject({ ok: false, code: 'DISTANCE_NOT_MULTIPLE' });
+  it('310 m en piscina de 50 m no es válido', () => {
+    expect(checkDistance(310, 50)).toMatchObject({ ok: false, code: 'DISTANCE_NOT_MULTIPLE' });
   });
 
   it('rechaza valores vacíos o en cero', () => {
-    expect(lengthsRequired(300, 0).code).toBe('DISTANCE_INVALID');
-    expect(lengthsRequired(undefined, 50).code).toBe('DISTANCE_INVALID');
+    expect(checkDistance(300, 0).code).toBe('DISTANCE_INVALID');
+    expect(checkDistance(undefined, 50).code).toBe('DISTANCE_INVALID');
   });
 });
 

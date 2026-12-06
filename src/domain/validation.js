@@ -8,13 +8,14 @@ const OK = /** @type {const} */ ({ ok: true });
 const fail = (code, message) => ({ ok: false, code, message });
 
 /**
- * Largos necesarios para una distancia: `swimDistance / poolLength`, debe ser entero.
+ * Valida la distancia de natación en piscina y calcula los largos:
+ * `swimDistance / poolLength`, que debe ser entero (350 m en piscina de 50 m = 7 largos).
  *
  * @param {number} swimDistance Metros.
  * @param {number} poolLength Metros.
  * @returns {{ ok: true, lengths: number } | { ok: false, code: string, message: string }}
  */
-export function lengthsRequired(swimDistance, poolLength) {
+export function checkDistance(swimDistance, poolLength) {
   if (!(swimDistance > 0) || !(poolLength > 0)) {
     return fail('DISTANCE_INVALID', 'La distancia y el largo de piscina deben ser mayores que 0.');
   }

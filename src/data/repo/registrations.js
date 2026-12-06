@@ -1,16 +1,24 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db.js';
-import { checkBibAvailable, normalizeBib } from '../../domain/constraints.js';
+import { checkBibAvailable, checkSameRace, normalizeBib } from '../../domain/constraints.js';
 import { newRecord, RepoError } from './records.js';
 
 /**
- * Inscribe a un participante en un evento. Falla con `BIB_TAKEN` si el dorsal ya existe.
+ * Inscribe a un participante en una distancia del evento.
+ * Falla con `BIB_TAKEN` si el dorsal ya existe, o si la oleada o la categoría son de otra
+ * distancia (`WAVE_OTHER_RACE`, `CATEGORY_OTHER_RACE`).
  *
- * @param {{ eventId: string, participantId: string, categoryId: string, waveId: string, bib: string, capColor?: string }} input
+ * @param {{ eventId: string, raceId: string, participantId: string, categoryId: string, waveId: string, bib: string, capColor?: string }} input
  * @returns {Promise<import('../db.js').Registration>}
  */
 export function createRegistration(input) {
-  return db.transaction('rw', db.registrations, async () => {
+  return db.transaction('rw', db.registrations, db.waves, db.categories, async () => {
+    const [wave, category] = await Promise.all([
+      db.waves.get(input.waveId),
+      db.categories.get(input.categoryId),
+    ]);
+    const sameRace = checkSameRace(input.raceId, wave, category);
+    if (!sameRace.ok) throw new RepoError(sameRace.code, sameRace.message);
     const existing = await db.registrations.where('eventId').equals(input.eventId).toArray();
     const check = checkBibAvailable(existing, input);
     if (!check.ok) throw new RepoError(check.code, check.message);

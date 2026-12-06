@@ -2,13 +2,36 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db.js';
 
 /**
- * Categorías de un evento. `undefined` mientras carga.
+ * Distancias de un evento, por nombre. `undefined` mientras carga.
+ * Si devuelve una sola, la interfaz no muestra el nivel de distancia.
  * @param {string | null | undefined} eventId
  */
-export function useCategories(eventId) {
+export function useRaces(eventId) {
   return useLiveQuery(
-    async () => (eventId ? db.categories.where('eventId').equals(eventId).sortBy('name') : []),
+    async () => (eventId ? db.races.where('eventId').equals(eventId).sortBy('name') : []),
     [eventId],
+  );
+}
+
+/**
+ * Una distancia. `undefined` mientras carga, `null` si no existe.
+ * @param {string | null | undefined} raceId
+ */
+export function useRace(raceId) {
+  return useLiveQuery(
+    async () => (raceId ? ((await db.races.get(raceId)) ?? null) : null),
+    [raceId],
+  );
+}
+
+/**
+ * Categorías (grupos de competidores) de una distancia. `undefined` mientras carga.
+ * @param {string | null | undefined} raceId
+ */
+export function useCategories(raceId) {
+  return useLiveQuery(
+    async () => (raceId ? db.categories.where('raceId').equals(raceId).sortBy('name') : []),
+    [raceId],
   );
 }
 

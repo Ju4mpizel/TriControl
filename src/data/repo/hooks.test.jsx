@@ -5,7 +5,7 @@ import { db } from '../db.js';
 import { clearAllData, loadSeed, useDataSummary } from './devData.js';
 import { useEvent } from './events.js';
 import { useUser } from './users.js';
-import { useWave } from './waves.js';
+import { useRace, useRaces, useWave } from './waves.js';
 
 beforeEach(async () => {
   await clearAllData();
@@ -17,6 +17,7 @@ describe('hooks de un solo registro', () => {
     ['useEvent', useEvent],
     ['useWave', useWave],
     ['useUser', useUser],
+    ['useRace', useRace],
   ])('%s devuelve undefined mientras carga y null si no existe', async (_name, useOne) => {
     const { result } = renderHook(() => useOne('no-existe'));
     expect(result.current).toBeUndefined();
@@ -31,16 +32,30 @@ describe('hooks de un solo registro', () => {
   });
 });
 
+describe('useRaces', () => {
+  it('devuelve una distancia para el evento 1 y dos para el evento 2', async () => {
+    const events = await db.events.toArray();
+    const byName = Object.fromEntries(events.map((e) => [e.name, e.id]));
+    const one = renderHook(() => useRaces(byName['Triatlón Departamental']));
+    const two = renderHook(() => useRaces(byName['Copa Valle']));
+    await waitFor(() => expect(one.result.current).toHaveLength(1));
+    await waitFor(() =>
+      expect(two.result.current.map((r) => r.name)).toEqual(['Olímpico', 'Súper Sprint']),
+    );
+  });
+});
+
 describe('useDataSummary', () => {
   it('cuenta lo cargado y marca los datos de prueba', async () => {
     const { result } = renderHook(() => useDataSummary());
     await waitFor(() =>
       expect(result.current).toEqual({
         seeded: true,
-        events: 1,
-        categories: 2,
-        waves: 2,
-        participants: 25,
+        events: 2,
+        races: 3,
+        categories: 10,
+        waves: 4,
+        participants: 37,
         users: 6,
       }),
     );

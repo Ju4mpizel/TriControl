@@ -8,11 +8,13 @@ import Dexie from 'dexie';
  * @typedef {{ id: string, name: string, email: string, globalRole: 'admin' | 'user', createdAt: number, updatedAt: number }} User
  * @typedef {{ id: string, name: string, date: string, location: string, status: 'draft' | 'scheduled' | 'live' | 'finished', createdAt: number, updatedAt: number }} TriEvent
  * @typedef {{ id: string, eventId: string, userId: string, role: 'judge' | 'head_judge', createdAt: number, updatedAt: number }} EventStaff
- * @typedef {{ id: string, eventId: string, name: string, gender?: string, ageMin?: number, ageMax?: number, swimType: 'pool' | 'open_water', swimDistance: number, poolLength: number, lanes: number, maxPerLane: number, minLengthSeconds: number, createdAt: number, updatedAt: number }} Category
- * @typedef {{ id: string, eventId: string, name: string, categoryIds: string[], order: number, defaultCapColor: string, countdownSeconds: 3 | 5 | 10, scheduledStartAt?: number, status: 'idle' | 'countdown' | 'running' | 'stopped' | 'finished', attempt: number, createdAt: number, updatedAt: number }} Wave
+ * @typedef {'super_sprint' | 'sprint' | 'paratriathlon' | 'olympic' | 'half_ironman' | 'ironman' | 'ultraman' | 'custom'} Modality
+ * @typedef {{ id: string, eventId: string, name: string, modality: Modality, swimDistance: number, bikeDistance: number, runDistance: number, swimType: 'pool' | 'open_water', poolLength: number, lanes: number, maxPerLane: number, minLengthSeconds: number, createdAt: number, updatedAt: number }} Race Una "Distancia" en la interfaz.
+ * @typedef {{ id: string, raceId: string, name: string, gender?: 'F' | 'M', ageMin?: number, ageMax?: number, createdAt: number, updatedAt: number }} Category Grupo de competidores dentro de una distancia.
+ * @typedef {{ id: string, eventId: string, raceId: string, name: string, order: number, defaultCapColor: string, countdownSeconds: 3 | 5 | 10, scheduledStartAt?: number, status: 'idle' | 'countdown' | 'running' | 'stopped' | 'finished', attempt: number, createdAt: number, updatedAt: number }} Wave
  * @typedef {{ id: string, firstName: string, lastName: string, gender?: string, birthYear?: number, club?: string, createdAt: number, updatedAt: number }} Participant
  * @typedef {'registered' | 'present' | 'absent' | 'swimming' | 'out' | 'dns' | 'dnf' | 'dsq'} RegistrationStatus
- * @typedef {{ id: string, eventId: string, participantId: string, categoryId: string, waveId: string, bib: string, capColor?: string, status: RegistrationStatus, statusReason?: string, createdAt: number, updatedAt: number }} Registration
+ * @typedef {{ id: string, eventId: string, raceId: string, participantId: string, categoryId: string, waveId: string, bib: string, capColor?: string, status: RegistrationStatus, statusReason?: string, createdAt: number, updatedAt: number }} Registration
  * @typedef {{ id: string, waveId: string, lane: number, registrationId: string, judgeId: string, createdAt: number, updatedAt: number }} LaneAssignment
  * @typedef {{ id: string, eventId: string, waveId: string, attempt: number, registrationId?: string, type: string, lapNumber?: number, capturedAt: number, judgeId: string, deviceId: string, voided: boolean, voidedBy?: string, voidedAt?: number, voidReason?: string, meta?: object, createdAt: number, updatedAt: number }} TimingEvent
  * @typedef {{ key: string, value: unknown }} MetaEntry
@@ -23,6 +25,7 @@ import Dexie from 'dexie';
 
 export const db = new Dexie('tricontrol');
 
+// Versión 1 (paso 2): las categorías tenían la piscina y las oleadas `categoryIds`.
 db.version(1).stores({
   users: 'id, &email',
   events: 'id, date, status',
@@ -39,11 +42,21 @@ db.version(1).stores({
   meta: 'key',
 });
 
+// Versión 2: jerarquía Evento → Distancia (`races`) → Categoría. No hay migración de datos:
+// en la versión 1 solo había datos de prueba, que se reemplazan con "Recargar".
+db.version(2).stores({
+  races: 'id, eventId',
+  categories: 'id, raceId',
+  waves: 'id, eventId, raceId, [eventId+order]',
+  registrations: 'id, eventId, raceId, waveId, participantId, categoryId, &[eventId+bib]',
+});
+
 /** Tablas con datos del dominio (todas menos `meta`). */
 export const DATA_TABLES = [
   'users',
   'events',
   'eventStaff',
+  'races',
   'categories',
   'waves',
   'participants',

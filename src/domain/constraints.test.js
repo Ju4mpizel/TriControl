@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkBibAvailable, checkLaneAssignment, laneLimitsFor } from './constraints.js';
+import { checkBibAvailable, checkLaneAssignment, checkSameRace } from './constraints.js';
 
 describe('checkBibAvailable', () => {
   const regs = [
@@ -63,16 +63,24 @@ describe('checkLaneAssignment', () => {
   });
 });
 
-describe('laneLimitsFor', () => {
-  it('toma el límite más estricto de las categorías', () => {
-    const cats = [
-      { lanes: 6, maxPerLane: 5 },
-      { lanes: 8, maxPerLane: 4 },
-    ];
-    expect(laneLimitsFor(cats)).toEqual({ lanes: 6, maxPerLane: 4 });
+describe('checkSameRace', () => {
+  const wave = { raceId: 'sprint' };
+  const cat = { raceId: 'sprint' };
+
+  it('acepta oleada y categoría de la misma distancia', () => {
+    expect(checkSameRace('sprint', wave, cat).ok).toBe(true);
   });
 
-  it('sin categorías no hay carriles', () => {
-    expect(laneLimitsFor([])).toEqual({ lanes: 0, maxPerLane: 0 });
+  it('rechaza una oleada de otra distancia', () => {
+    expect(checkSameRace('olympic', wave, { raceId: 'olympic' }).code).toBe('WAVE_OTHER_RACE');
+  });
+
+  it('rechaza una categoría de otra distancia', () => {
+    expect(checkSameRace('sprint', wave, { raceId: 'olympic' }).code).toBe('CATEGORY_OTHER_RACE');
+  });
+
+  it('rechaza oleada o categoría inexistentes', () => {
+    expect(checkSameRace('sprint', null, cat).code).toBe('WAVE_NOT_FOUND');
+    expect(checkSameRace('sprint', wave, undefined).code).toBe('CATEGORY_NOT_FOUND');
   });
 });

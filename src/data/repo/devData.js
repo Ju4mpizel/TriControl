@@ -32,18 +32,19 @@ export function clearAllData() {
 
 /**
  * Cuántos registros hay y si son datos de prueba. `undefined` mientras carga.
- * @returns {{ seeded: boolean, events: number, categories: number, waves: number, participants: number, users: number } | undefined}
+ * @returns {{ seeded: boolean, events: number, races: number, categories: number, waves: number, participants: number, users: number } | undefined}
  */
 export function useDataSummary() {
   return useLiveQuery(async () => {
-    const [seed, events, categories, waves, participants, users] = await Promise.all([
+    const [seed, events, races, categories, waves, participants, users] = await Promise.all([
       db.meta.get(SEED_KEY),
       db.events.count(),
+      db.races.count(),
       db.categories.count(),
       db.waves.count(),
       db.participants.count(),
       db.users.count(),
     ]);
-    return { seeded: Boolean(seed), events, categories, waves, participants, users };
+    return { seeded: Boolean(seed), events, races, categories, waves, participants, users };
   }, []);
 }

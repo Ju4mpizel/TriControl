@@ -11,7 +11,12 @@ let judgeId;
 beforeEach(async () => {
   await clearAllData();
   await loadSeed();
-  wave = (await db.waves.toArray()).find((w) => w.order === 1);
+  const event = await db.events.filter((e) => e.name === 'Triatlón Departamental').first();
+  wave = await db.waves
+    .where('eventId')
+    .equals(event.id)
+    .filter((w) => w.order === 1)
+    .first();
   regs = await db.registrations.where('waveId').equals(wave.id).toArray();
   judgeId = (await db.eventStaff.toArray()).find((s) => s.role === 'judge').userId;
 });
@@ -40,6 +45,14 @@ describe('assignToLane', () => {
 
   it('rechaza un carril que la piscina no tiene', async () => {
     await expect(assign(regs[0], 7)).rejects.toMatchObject({ code: 'LANE_INVALID' });
+  });
+
+  it('usa los límites de la distancia de la oleada', async () => {
+    await db.races.update(wave.raceId, { maxPerLane: 2, lanes: 4 });
+    await assign(regs[0], 1);
+    await assign(regs[1], 1);
+    await expect(assign(regs[2], 1)).rejects.toMatchObject({ code: 'LANE_FULL' });
+    await expect(assign(regs[2], 5)).rejects.toMatchObject({ code: 'LANE_INVALID' });
   });
 
   it('rechaza una oleada que no existe', async () => {

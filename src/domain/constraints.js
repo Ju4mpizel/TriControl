@@ -67,15 +67,27 @@ export function checkLaneAssignment(waveAssignments, candidate, { lanes, maxPerL
 }
 
 /**
- * Límites de carril de una oleada que puede mezclar categorías: se toma el más estricto.
+ * La oleada y la categoría de una inscripción deben ser de su misma distancia.
  *
- * @param {{ lanes: number, maxPerLane: number }[]} categories Categorías de la oleada.
- * @returns {{ lanes: number, maxPerLane: number }}
+ * @param {string} raceId Distancia de la inscripción.
+ * @param {{ raceId: string } | null | undefined} wave
+ * @param {{ raceId: string } | null | undefined} category
+ * @returns {Check}
  */
-export function laneLimitsFor(categories) {
-  if (!categories.length) return { lanes: 0, maxPerLane: 0 };
-  return {
-    lanes: Math.min(...categories.map((c) => c.lanes)),
-    maxPerLane: Math.min(...categories.map((c) => c.maxPerLane)),
-  };
+export function checkSameRace(raceId, wave, category) {
+  if (!wave) return { ok: false, code: 'WAVE_NOT_FOUND', message: 'La oleada no existe.' };
+  if (!category) {
+    return { ok: false, code: 'CATEGORY_NOT_FOUND', message: 'La categoría no existe.' };
+  }
+  if (wave.raceId !== raceId) {
+    return { ok: false, code: 'WAVE_OTHER_RACE', message: 'La oleada es de otra distancia.' };
+  }
+  if (category.raceId !== raceId) {
+    return {
+      ok: false,
+      code: 'CATEGORY_OTHER_RACE',
+      message: 'La categoría es de otra distancia.',
+    };
+  }
+  return OK;
 }

@@ -12,6 +12,7 @@ function summaryText(s) {
   if (!s.events && !s.users && !s.participants) return 'Sin datos en este dispositivo.';
   return [
     plural(s.events, 'evento', 'eventos'),
+    plural(s.races, 'distancia', 'distancias'),
     plural(s.categories, 'categoría', 'categorías'),
     plural(s.waves, 'oleada', 'oleadas'),
     plural(s.participants, 'participante', 'participantes'),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { swimmerResult } from './swimmer.js';
-import { rankCategory } from './ranking.js';
+import { rankRows } from './ranking.js';
 import { getWaveClock } from './waveClock.js';
 import { at, timeline, voided } from './testing/fixtures.js';
 
@@ -163,7 +163,7 @@ describe('corrección de la salida', () => {
     const rankAt = (evs) => {
       const clock = getWaveClock(evs, at(1000));
       const opts = { ...SUPER_SPRINT, lengthsRequired: 0, timeline: clock.timeline };
-      return rankCategory(
+      return rankRows(
         ['a', 'b'].map((id) => ({
           registrationId: id,
           categoryId: 'ss',
