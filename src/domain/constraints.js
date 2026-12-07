@@ -33,20 +33,35 @@ export function checkBibAvailable(registrations, candidate) {
     : OK;
 }
 
+const laneInvalid = (lanes) => ({
+  ok: false,
+  code: 'LANE_INVALID',
+  message: `El carril debe estar entre 1 y ${lanes}.`,
+});
+
+const laneTaken = (lane) => ({
+  ok: false,
+  code: 'LANE_TAKEN',
+  message: `El carril ${lane} lo tiene otro juez.`,
+});
+
+/** ¿Hay en ese carril nadadores de otro juez? */
+const takenByOther = (waveAssignments, lane, judgeId) =>
+  waveAssignments.some((a) => a.lane === lane && a.judgeId !== judgeId);
+
 /**
- * Asignar un nadador a un carril: carril válido, nadador sin otro carril en la largada
- * y carril con lugar.
+ * Asignar un nadador a un carril: carril válido, del mismo juez (un carril es de un solo juez),
+ * nadador sin otro carril en la largada y carril con lugar.
  *
- * @param {{ registrationId: string, lane: number }[]} waveAssignments Asignaciones de la largada.
- * @param {{ registrationId: string, lane: number }} candidate
+ * @param {{ registrationId: string, lane: number, judgeId?: string }[]} waveAssignments Asignaciones de la largada.
+ * @param {{ registrationId: string, lane: number, judgeId?: string }} candidate
  * @param {{ lanes: number, maxPerLane: number }} limits
  * @returns {Check}
  */
 export function checkLaneAssignment(waveAssignments, candidate, { lanes, maxPerLane }) {
-  const { registrationId, lane } = candidate;
-  if (!Number.isInteger(lane) || lane < 1 || lane > lanes) {
-    return { ok: false, code: 'LANE_INVALID', message: `El carril debe estar entre 1 y ${lanes}.` };
-  }
+  const { registrationId, lane, judgeId } = candidate;
+  if (!Number.isInteger(lane) || lane < 1 || lane > lanes) return laneInvalid(lanes);
+  if (takenByOther(waveAssignments, lane, judgeId)) return laneTaken(lane);
   const current = waveAssignments.find((a) => a.registrationId === registrationId);
   if (current) {
     return {
@@ -63,6 +78,22 @@ export function checkLaneAssignment(waveAssignments, candidate, { lanes, maxPerL
       message: `El carril ${lane} ya tiene ${maxPerLane} nadadores.`,
     };
   }
+  return OK;
+}
+
+/**
+ * Cambiarse de carril con todos sus nadadores: el carril de destino debe existir y no tener
+ * nadadores de otro juez.
+ *
+ * @param {{ lane: number, judgeId: string }[]} waveAssignments Asignaciones de la largada.
+ * @param {string} judgeId
+ * @param {number} toLane
+ * @param {{ lanes: number }} limits
+ * @returns {Check}
+ */
+export function checkLaneMove(waveAssignments, judgeId, toLane, { lanes }) {
+  if (!Number.isInteger(toLane) || toLane < 1 || toLane > lanes) return laneInvalid(lanes);
+  if (takenByOther(waveAssignments, toLane, judgeId)) return laneTaken(toLane);
   return OK;
 }
 

@@ -18,7 +18,7 @@ Para abrir la demo de referencia: `pnpm dlx serve docs/demo`.
 | 2 | Datos locales y datos de prueba | ✅ Hecho |
 | 3 | Lógica de tiempos | ✅ Hecho |
 | 4 | Login, eventos, etapa y distancia (J1, J2, J3) | ✅ Hecho |
-| 5 | Mi carril con gorros (J5) | ⬜ Pendiente |
+| 5 | Mi carril con gorros (J5) | ✅ Hecho |
 | 6 | Largada (J6) | ⬜ Pendiente |
 | 7 | Cronómetro (J7) | ⬜ Pendiente |
 | 8 | Podio (J9) | ⬜ Pendiente |

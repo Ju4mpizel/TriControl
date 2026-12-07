@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { checkBibAvailable, checkLaneAssignment, checkSameRace } from './constraints.js';
+import {
+  checkBibAvailable,
+  checkLaneAssignment,
+  checkLaneMove,
+  checkSameRace,
+} from './constraints.js';
 
 describe('checkBibAvailable', () => {
   const regs = [
@@ -60,6 +65,37 @@ describe('checkLaneAssignment', () => {
     expect(checkLaneAssignment([], { registrationId: 'd', lane: 0 }, limits).code).toBe(
       'LANE_INVALID',
     );
+  });
+  it('un carril es de un solo juez', () => {
+    const mine = [{ registrationId: 'a', lane: 3, judgeId: 'j1' }];
+    expect(
+      checkLaneAssignment(mine, { registrationId: 'b', lane: 3, judgeId: 'j1' }, limits).ok,
+    ).toBe(true);
+    expect(
+      checkLaneAssignment(mine, { registrationId: 'b', lane: 3, judgeId: 'j2' }, limits),
+    ).toMatchObject({
+      ok: false,
+      code: 'LANE_TAKEN',
+      message: 'El carril 3 lo tiene otro juez.',
+    });
+  });
+});
+
+describe('checkLaneMove', () => {
+  const limits = { lanes: 6 };
+  const assigned = [
+    { lane: 1, judgeId: 'j1' },
+    { lane: 2, judgeId: 'j2' },
+  ];
+
+  it('deja moverse a un carril vacío o al propio', () => {
+    expect(checkLaneMove(assigned, 'j1', 4, limits).ok).toBe(true);
+    expect(checkLaneMove(assigned, 'j1', 1, limits).ok).toBe(true);
+  });
+
+  it('no deja moverse al carril de otro juez ni fuera de la piscina', () => {
+    expect(checkLaneMove(assigned, 'j1', 2, limits).code).toBe('LANE_TAKEN');
+    expect(checkLaneMove(assigned, 'j1', 7, limits).code).toBe('LANE_INVALID');
   });
 });
 

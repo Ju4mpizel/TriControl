@@ -11,14 +11,11 @@ import TabBar from '../../components/ui/TabBar.jsx';
 import TopBar from '../../components/ui/TopBar.jsx';
 import NotFound from '../events/NotFound.jsx';
 import { racePath } from '../events/racePaths.js';
+import LanePage from './LanePage.jsx';
 
-/** Pestañas de natación y el paso de PLAN.md en que llega cada una. */
+/** Pestañas de natación; las provisionales dicen en qué paso de PLAN.md llegan. */
 const SCREENS = {
-  carril: {
-    title: 'Mi carril',
-    step: 5,
-    text: 'Aquí eliges tu carril, a quién cronometras y su gorro.',
-  },
+  carril: { title: 'Mi carril' },
   largada: { title: 'Largada', step: 6, text: 'Aquí das la largada y la detienes si hace falta.' },
   cronometro: { title: 'Cronómetro', step: 7, text: 'Aquí cuentas los largos de tu carril.' },
   podio: { title: 'Podio', step: 8, text: 'Aquí ves los puestos por categoría.' },
@@ -34,8 +31,8 @@ const TABS = [
 ];
 
 /**
- * Natación de una distancia, provisional: la pestaña activa dice qué pantalla llega y en qué
- * paso. Todos entran por Carril; el llamado de lista se suma al flujo del juez principal en el
+ * Natación de una distancia con sus pestañas. Mi carril ya funciona; las demás dicen en qué
+ * paso llegan. Todos entran por Carril; el llamado de lista se suma al flujo del juez principal en el
  * paso 10.
  */
 export default function SwimShellPage() {
@@ -66,32 +63,44 @@ export default function SwimShellPage() {
 
   const several = races.length > 1;
   const tabs = TABS.filter((t) => !t.headOnly || isHead);
+  const back = {
+    label: several ? 'Distancias' : 'Etapa',
+    onClick: () => navigate(several ? `/eventos/${event.id}/natacion` : `/eventos/${event.id}`),
+  };
+  const eyebrow = several ? `Natación · ${race.name}` : 'Natación';
+  const tabBar = (
+    <TabBar
+      items={tabs}
+      value={tab}
+      onChange={(key) => navigate(racePath(race.id, key), { replace: true })}
+    />
+  );
 
   return (
     <div className="flex flex-1 flex-col">
-      <Screen>
-        <TopBar
-          back={{
-            label: several ? 'Distancias' : 'Etapa',
-            onClick: () =>
-              navigate(several ? `/eventos/${event.id}/natacion` : `/eventos/${event.id}`),
-          }}
-          eyebrow={several ? `Natación · ${race.name}` : 'Natación'}
-          title={screen.title}
-          subtitle={event.name}
+      {tab === 'carril' ? (
+        <LanePage
+          race={race}
+          user={user}
+          role={role}
+          eyebrow={eyebrow}
+          back={back}
+          showRaceName={several}
+          tabBar={tabBar}
         />
-        <EmptyState className="mt-2">
-          {screen.text}
-          <br />
-          Llega en el paso {screen.step}.
-        </EmptyState>
-      </Screen>
-      <TabBar
-        className="sticky bottom-0 z-20 bg-bg/95 backdrop-blur"
-        items={tabs}
-        value={tab}
-        onChange={(key) => navigate(racePath(race.id, key), { replace: true })}
-      />
+      ) : (
+        <>
+          <Screen>
+            <TopBar back={back} eyebrow={eyebrow} title={screen.title} subtitle={event.name} />
+            <EmptyState className="mt-2">
+              {screen.text}
+              <br />
+              Llega en el paso {screen.step}.
+            </EmptyState>
+          </Screen>
+          <div className="sticky bottom-0 z-20 bg-bg/95 backdrop-blur">{tabBar}</div>
+        </>
+      )}
     </div>
   );
 }

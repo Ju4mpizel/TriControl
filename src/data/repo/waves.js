@@ -52,6 +52,19 @@ export function useWave(waveId) {
 }
 
 /**
+ * Estado del reloj de una largada (`idle`, `countdown`, `running`, `stopped`).
+ * `undefined` mientras carga. Sirve, por ejemplo, para bloquear el carril cuando ya largó.
+ * @param {string | null | undefined} waveId
+ */
+export function useWaveStatus(waveId) {
+  return useLiveQuery(async () => {
+    if (!waveId) return 'idle';
+    const events = await db.timingEvents.where('waveId').equals(waveId).toArray();
+    return getWaveClock(events, now()).status;
+  }, [waveId]);
+}
+
+/**
  * La única largada de una distancia (SPEC §4), lista para guardar junto con la distancia.
  * Por dentro es una `wave`; la interfaz nunca la muestra como algo aparte.
  *

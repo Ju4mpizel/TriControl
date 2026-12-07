@@ -7,14 +7,16 @@ import { useUiStore } from './useUiStore.js';
  *   userId: string | null,
  *   eventId: string | null,
  *   raceId: string | null,
+ *   laneChoice: Record<string, number>,
  *   login: (userId: string) => void,
  *   logout: () => void,
  *   selectEvent: (eventId: string | null) => void,
  *   selectRace: (eventId: string, raceId: string | null) => void,
+ *   chooseLane: (waveId: string, lane: number) => void,
  * }} SessionState
  */
 
-const EMPTY = { userId: null, eventId: null, raceId: null };
+const EMPTY = { userId: null, eventId: null, raceId: null, laneChoice: {} };
 
 /**
  * Sesión del juez en este dispositivo: quién entró y qué evento y distancia eligió
@@ -33,6 +35,9 @@ export const useSessionStore = create()(
       },
       selectEvent: (eventId) => set({ eventId, raceId: null }),
       selectRace: (eventId, raceId) => set({ eventId, raceId }),
+      // Carril elegido antes de tener nadadores; con nadadores manda lo guardado en el repo.
+      chooseLane: (waveId, lane) =>
+        set((s) => ({ laneChoice: { ...s.laneChoice, [waveId]: lane } })),
     }),
     { name: 'tricontrol-session' },
   ),

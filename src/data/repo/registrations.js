@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db.js';
 import { checkBibAvailable, checkSameRace, normalizeBib } from '../../domain/constraints.js';
+import { now } from '../../lib/clock.js';
 import { newRecord, RepoError } from './records.js';
 
 /**
@@ -26,6 +27,19 @@ export function createRegistration(input) {
     await db.registrations.add(record);
     return record;
   });
+}
+
+/**
+ * Cambia el gorro de un nadador. `null` lo deja sin gorro. Falla con `NOT_FOUND`.
+ * @param {string} registrationId
+ * @param {string | null} capColor Nombre de la paleta ("Amarillo") o hex.
+ */
+export async function setCapColor(registrationId, capColor) {
+  const changed = await db.registrations.update(registrationId, {
+    capColor: capColor || undefined,
+    updatedAt: now(),
+  });
+  if (!changed) throw new RepoError('NOT_FOUND', 'Esta inscripción ya no existe.');
 }
 
 /**

@@ -225,12 +225,12 @@ Todo con tests en Vitest.
 - [ ] Botón para marcar ausentes a los que faltan (`absent`). Al largar, los ausentes pasan a `dns`.
 
 **J5 · Mi carril**
-- [ ] Selector de carril (1..N). Los carriles tomados por otro juez se ven deshabilitados con su nombre.
-- [ ] Lista general con buscador. Los ya asignados a otro carril se ven apagados con "Carril X · Juez".
-- [ ] Tope de `maxPerLane`; los demás se deshabilitan al llegar.
-- [ ] Al elegir un nadador se abre la **paleta de gorros**: Blanco, Amarillo, Naranja, Rojo, Rosa, Verde, Celeste, Azul, Morado, Negro, Plata y "+" (selector libre). No hay color por defecto: sin elegir, el gorro se ve como contorno gris ("Sin gorro").
-- [ ] Botón con el gorro al lado de cada elegido para cambiarlo.
-- [ ] Cuando la natación ya largó, el carril queda bloqueado.
+- [x] Selector de carril (1..N). Los carriles tomados por otro juez se ven deshabilitados con su nombre.
+- [x] Lista general con buscador. Los ya asignados a otro carril se ven apagados con "Carril X · Juez".
+- [x] Tope de `maxPerLane`; los demás se deshabilitan al llegar.
+- [x] Al elegir un nadador se abre la **paleta de gorros**: Blanco, Amarillo, Naranja, Rojo, Rosa, Verde, Celeste, Azul, Morado, Negro, Plata y "+" (selector libre). No hay color por defecto: sin elegir, el gorro se ve como contorno gris ("Sin gorro").
+- [x] Botón con el gorro al lado de cada elegido para cambiarlo.
+- [x] Cuando la natación ya largó, el carril queda bloqueado.
 
 **J6 · Largada** (solo juez principal)
 - [ ] Estado de cada carril (n/máx, juez) y aviso de nadadores sin carril y de presentes sin asignar.
