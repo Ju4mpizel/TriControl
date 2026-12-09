@@ -18,13 +18,14 @@ App para que los jueces de un triatlón cronometren a los competidores desde sus
 - **Motion** (`motion/react`) para animaciones.
 - **React Router**.
 - **Zustand** para estado de interfaz y sesión (con persistencia).
-- **Dexie** + `dexie-react-hooks` para guardar todo en el dispositivo.
+- **Supabase** (`@supabase/supabase-js`): Postgres, Auth (correo y contraseña), RLS y Realtime. Migraciones en `supabase/migrations/`.
+- **Dexie** + `dexie-react-hooks` en el dispositivo: bandeja de salida de los `timingEvents` (se guardan aquí primero y se suben con upsert por `id`) y lo que haga falta sin conexión.
 - **vite-plugin-pwa** para instalar y funcionar sin conexión.
 - **Vitest**, **ESLint** y **Prettier**.
 - Fuentes con **@fontsource-variable/inter** y **@fontsource-variable/space-grotesk** (nunca Google Fonts: deben funcionar sin internet).
 - Iconos con **lucide-react**.
 
-Fases futuras (todavía NO): Supabase, TanStack Query y Capacitor.
+Fases futuras (todavía NO): TanStack Query y Capacitor.
 
 ## Comandos
 
@@ -37,6 +38,8 @@ pnpm test       # Vitest
 pnpm lint       # ESLint
 ```
 
+Variables de entorno en `.env.local` (nunca en git; ver `.env.example`): `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+
 Un paso está terminado cuando `pnpm lint`, `pnpm test` y `pnpm build` pasan sin errores y lo verificaste en el navegador a 390 px de ancho.
 
 ## Estructura
@@ -46,6 +49,8 @@ PLAN.md                 orden de construcción, prompts y tabla de estado
 IDEAS.md                ideas fuera del SPEC, para decidir más adelante
 docs/
 └─ demo/                demo HTML de referencia (no se modifica)
+supabase/
+└─ migrations/          esquema SQL, RLS, triggers y RPC (server_now)
 src/
 ├─ app/                 router, layout, providers, tema por etapa
 ├─ features/
@@ -55,13 +60,14 @@ src/
 │  ├─ swim/             mi carril, largada, cronómetro (J5, J6, J7)
 │  ├─ participants/     lista y ficha (J8)
 │  ├─ podium/           podio (J9)
-│  └─ admin/            configuración (A1–A5)
+│  ├─ participant/      triatlones, etapa y mi natación (P1–P3)
+│  └─ admin/            configuración (A1–A5), solo developer
 ├─ components/ui/       piezas reutilizables (ver Diseño)
 ├─ domain/              lógica pura: tiempos, parciales, puestos, validaciones
 ├─ data/
-│  ├─ db.js             esquema Dexie
-│  ├─ repo/             ÚNICA puerta de acceso a datos + hooks (useWave, useLane…)
-│  └─ seed.js           datos de prueba
+│  ├─ supabase.js       cliente de Supabase (solo clave anon)
+│  ├─ db.js             esquema Dexie (bandeja de salida)
+│  └─ repo/             ÚNICA puerta de acceso a datos + hooks (Supabase, Dexie, Realtime)
 ├─ lib/                 clock.js, ids.js, csv.js, haptics.js
 └─ styles/index.css     variables del tema y clases de Tailwind
 ```
@@ -70,12 +76,14 @@ Los tests van al lado de cada archivo (`ranking.js` + `ranking.test.js`).
 
 ## Reglas de arquitectura
 
-1. **Las pantallas nunca usan Dexie directamente**, solo `src/data/repo/*`. Así, pasar a Supabase solo cambia el repo.
+1. **Las pantallas nunca usan Supabase ni Dexie directamente**, solo `src/data/repo/*`. Los hooks devuelven `undefined` mientras cargan y `null` si no existe.
 2. **La fuente de verdad son los `timingEvents`.** Cada toque es un registro nuevo con su hora. Los tiempos se **calculan** en `src/domain/`, nunca se guardan.
 3. **Nunca borrar registros de tiempo.** Deshacer, corregir o reiniciar marcan `voided: true` con motivo, quién y cuándo.
 4. **IDs** con `crypto.randomUUID()`.
 5. **La hora sale de `lib/clock.js`** (`now()`), nunca de `Date.now()` suelto.
-6. **`src/domain/` es JavaScript puro**, sin React ni Dexie, y con tests usando horas fijas.
+6. **`src/domain/` es JavaScript puro**, sin React, Dexie ni Supabase, y con tests usando horas fijas.
+7. **Nunca usar la `service_role` de Supabase** en el código, en `.env*`, en scripts ni en el repositorio. La app usa solo la clave `anon`; los permisos los dan las políticas RLS, que van en todas las tablas.
+8. **Roles:** globales `developer` y `user`; por evento `head_judge` y `judge` (`eventStaff`). El developer puede todo y usa "Ver como" para ver la app como cada rol.
 
 ## Diseño
 
