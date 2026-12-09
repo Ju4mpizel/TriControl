@@ -107,6 +107,24 @@ select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
 set local role authenticated;
 select pg_temp.read_all('el juez');
 do $$ begin
+  -- Paso 7: un juez no configura eventos ni reinicia tiempos.
+  begin
+    perform public.save_event_config(jsonb_build_object(
+      'event', jsonb_build_object('id', gen_random_uuid(), 'name', 'Intruso', 'date', current_date),
+      'race', jsonb_build_object('id', gen_random_uuid(), 'name', 'Sprint', 'modality', 'sprint')));
+    raise exception 'FALLA: un juez creó un evento';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.reset_event_times('00000000-0000-0000-0000-0000000000e2');
+    raise exception 'FALLA: un juez reinició los tiempos';
+  exception when insufficient_privilege then null;
+  end;
+  if exists (select 1 from public.profile_by_email('dev@rls.test')) then
+    raise exception 'FALLA: un juez encontró por correo una cuenta ajena';
+  end if;
+end $$;
+do $$ begin
   if not exists (select 1 from public.events where id = '00000000-0000-0000-0000-0000000000e2') then
     raise exception 'FALLA: el juez no ve su evento de prueba';
   end if;
@@ -242,6 +260,103 @@ do $$ begin
   insert into public.events (name, date, is_test) values ('Del developer', current_date, true);
   if public.server_now() is null then
     raise exception 'FALLA: server_now no responde';
+  end if;
+end $$;
+
+-- Paso 7: configuración, jueces por correo, reinicio y borrado.
+do $$
+declare
+  v_event uuid := gen_random_uuid();
+  v_race uuid := gen_random_uuid();
+  v_count int;
+begin
+  perform public.save_event_config(jsonb_build_object(
+    'event', jsonb_build_object('id', v_event, 'name', 'Nuevo', 'date', current_date),
+    'race', jsonb_build_object('id', v_race, 'name', 'Sprint', 'modality', 'sprint',
+                               'swim_type', 'open_water',
+                               'swim_distance', 750, 'open_water_laps', 2),
+    'checkpoints', jsonb_build_array(
+      jsonb_build_object('id', gen_random_uuid(), 'position', 1, 'name', 'Boya', 'distance_from_start', 200),
+      jsonb_build_object('id', gen_random_uuid(), 'position', 2, 'name', 'Salida', 'distance_from_start', 375, 'is_exit', true)),
+    'categories', jsonb_build_array(
+      jsonb_build_object('id', gen_random_uuid(), 'name', 'Damas 18–29', 'gender', 'F', 'age_min', 18, 'age_max', 29))));
+  if (select count(*) from public.swim_checkpoints where race_id = v_race) <> 2
+     or (select count(*) from public.categories where race_id = v_race) <> 1 then
+    raise exception 'FALLA: save_event_config no guardó puntos de control o categorías';
+  end if;
+  -- Reordenar: la salida pasa a ser el primer punto que había (sin chocar con los índices).
+  perform public.save_event_config(jsonb_build_object(
+    'event', jsonb_build_object('id', v_event, 'name', 'Nuevo editado', 'date', current_date),
+    'race', jsonb_build_object('id', v_race, 'name', 'Sprint', 'modality', 'sprint',
+                               'swim_type', 'open_water',
+                               'swim_distance', 750, 'open_water_laps', 2),
+    'checkpoints', (
+      select jsonb_agg(jsonb_build_object('id', id, 'position', 3 - position, 'name', name,
+                                          'distance_from_start', 100 * (3 - position),
+                                          'is_exit', position = 1))
+      from public.swim_checkpoints where race_id = v_race)));
+  if (select name from public.events where id = v_event) <> 'Nuevo editado'
+     or (select name from public.swim_checkpoints where race_id = v_race and is_exit) <> 'Boya' then
+    raise exception 'FALLA: save_event_config no editó el evento o no reordenó los puntos';
+  end if;
+
+  -- Sin modality ni otros campos opcionales: usa los valores por defecto, no falla.
+  declare
+    v_min_race uuid := gen_random_uuid();
+    v_r record;
+  begin
+    perform public.save_event_config(jsonb_build_object(
+      'event', jsonb_build_object('id', gen_random_uuid(), 'name', 'Mínimo', 'date', current_date),
+      'race', jsonb_build_object('id', v_min_race)));
+    select * into v_r from public.races where id = v_min_race;
+    if v_r.modality <> 'custom' or v_r.swim_type <> 'pool' or v_r.name <> 'Distancia'
+       or v_r.max_per_lane <> 5 or v_r.countdown_seconds <> 5 or v_r.min_split_seconds <> 20 then
+      raise exception 'FALLA: save_event_config no completó los valores por defecto';
+    end if;
+  end;
+  begin
+    perform public.save_event_config(jsonb_build_object(
+      'event', jsonb_build_object('id', gen_random_uuid(), 'date', current_date),
+      'race', jsonb_build_object('id', gen_random_uuid())));
+    raise exception 'FALLA: se guardó un evento sin nombre';
+  exception when others then
+    if sqlerrm like 'FALLA%' then raise; end if;
+  end;
+
+  if (select id from public.profile_by_email(' JUEZ1@rls.test ')) is distinct from
+     '00000000-0000-0000-0000-0000000000a1' then
+    raise exception 'FALLA: profile_by_email no encontró la cuenta por correo';
+  end if;
+
+  begin
+    perform public.reset_event_times('00000000-0000-0000-0000-0000000000e1');
+    raise exception 'FALLA: se reiniciaron los tiempos de un evento real';
+  exception when others then
+    if sqlerrm like 'FALLA%' then raise; end if;
+  end;
+  v_count := public.reset_event_times('00000000-0000-0000-0000-0000000000e2');
+  if v_count < 1 or exists (select 1 from public.timing_events
+                            where event_id = '00000000-0000-0000-0000-0000000000e2' and not voided) then
+    raise exception 'FALLA: el reinicio no anuló los tiempos del evento de prueba';
+  end if;
+  if (select count(*) from public.timing_events
+      where event_id = '00000000-0000-0000-0000-0000000000e2') < 2 then
+    raise exception 'FALLA: el reinicio borró registros de tiempo';
+  end if;
+
+  insert into public.timing_events (id, event_id, race_id, type, captured_at, judge_id, device_id)
+  values (gen_random_uuid(), '00000000-0000-0000-0000-0000000000e1',
+          '00000000-0000-0000-0000-0000000001f1', 'WAVE_STARTED', now(),
+          '00000000-0000-0000-0000-0000000000d1', 'test');
+  begin
+    delete from public.events where id = '00000000-0000-0000-0000-0000000000e1';
+    raise exception 'FALLA: se borró un evento real con tiempos';
+  exception when others then
+    if sqlerrm like 'FALLA%' then raise; end if;
+  end;
+  delete from public.events where id = '00000000-0000-0000-0000-0000000000e2';
+  if exists (select 1 from public.events where id = '00000000-0000-0000-0000-0000000000e2') then
+    raise exception 'FALLA: no se pudo borrar el evento de prueba';
   end if;
 end $$;
 reset role;

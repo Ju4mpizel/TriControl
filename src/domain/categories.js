@@ -30,3 +30,30 @@ export function categoryFor(categories, { gender, age }) {
     ) ?? null
   );
 }
+
+/**
+ * Categorías que se crean con cada distancia nueva: Damas y Varones en 18–29, 30–39 y 40+.
+ * Así la categoría sugerida funciona sin pantalla de categorías (editarlas llega en el
+ * paso 14).
+ *
+ * @returns {{ name: string, gender: 'F' | 'M', ageMin: number, ageMax: number | null }[]}
+ */
+export function defaultCategories() {
+  const groups = [
+    ['Damas', 'F'],
+    ['Varones', 'M'],
+  ];
+  const ranges = [
+    [18, 29],
+    [30, 39],
+    [40, null],
+  ];
+  return groups.flatMap(([label, gender]) =>
+    ranges.map(([ageMin, ageMax]) => ({
+      name: `${label} ${ageMax == null ? `${ageMin}+` : `${ageMin}–${ageMax}`}`,
+      gender,
+      ageMin,
+      ageMax,
+    })),
+  );
+}

@@ -20,7 +20,7 @@ Para abrir la demo de referencia: `pnpm dlx serve docs/demo`.
 | 4 | Login, eventos, etapa y distancia (J1, J2, J3) | ✅ Hecho |
 | 5 | Mi carril con gorros (J5) | ✅ Hecho |
 | 6 | Supabase: base, login real y roles | ✅ Hecho |
-| 7 | Admin mínimo y eventos de prueba | ⬜ Pendiente |
+| 7 | Admin mínimo y eventos de prueba | ✅ Hecho |
 | 8 | Largada y cronómetro sobre Supabase (J6, J7) | ⬜ Pendiente |
 | 9 | Vista del participante (P1–P3) | ⬜ Pendiente |
 | — | **Hito: prueba real con Cris (piscina)** | ⬜ Pendiente |

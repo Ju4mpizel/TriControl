@@ -199,26 +199,26 @@ Todo con tests en Vitest.
 El admin mínimo (paso 7) cubre: crear, editar y borrar evento con el formulario de A2 (evento + cuadro de natación + cuadros de ciclismo y running); participantes a mano con correo opcional; jueces. Categorías, CSV y el resto llegan en el paso 14.
 
 **A1 · Eventos**
-- [ ] Lista de eventos con estado; botón "Nuevo evento".
-- [ ] Crear o editar: nombre, fecha, lugar y "Evento de prueba" (`isTest`).
-- [ ] Borrar evento, con confirmación.
-- [ ] "Crear evento de prueba" y, en los eventos de prueba, "Reiniciar tiempos" con confirmación (anula, no borra).
+- [x] Lista de eventos con estado; botón "Nuevo evento".
+- [x] Crear o editar: nombre, fecha, lugar y "Evento de prueba" (`isTest`).
+- [x] Borrar evento, con confirmación.
+- [x] "Crear evento de prueba" y, en los eventos de prueba, "Reiniciar tiempos" con confirmación (anula, no borra).
 
 **A2 · Configuración del evento** (un solo formulario)
 
 *Evento:*
-- [ ] Nombre, fecha, lugar, cupo máximo (opcional), modalidad y "Evento de prueba".
-- [ ] La modalidad rellena las distancias por defecto de natación, ciclismo y running (`domain/modalities.js`); se pueden editar.
+- [x] Nombre, fecha, lugar, cupo máximo (opcional), modalidad y "Evento de prueba".
+- [x] La modalidad rellena las distancias por defecto de natación, ciclismo y running (`domain/modalities.js`); se pueden editar.
 
 *Cuadro azul "Natación":*
-- [ ] Distancia en metros.
-- [ ] Tipo: **Piscina** o **Aguas abiertas**.
-- [ ] Piscina: largo de piscina con los largos calculados en vivo ("750 m = 15 largos"), error claro si no es múltiplo; **carriles habilitados** (ej. del 2 al 7) y máximo por carril.
-- [ ] Aguas abiertas: se desactiva lo de carriles y aparecen las **vueltas al circuito** y los **puntos de control** (boyas con nombre, orden y metros desde la largada; se agregan, ordenan y borran; el último es la salida del agua).
-- [ ] Común: hora de largada (opcional), cuenta regresiva (3 / 5 / 10 s) y aviso de doble toque (segundos mínimos por largo o tramo).
+- [x] Distancia en metros.
+- [x] Tipo: **Piscina** o **Aguas abiertas**.
+- [x] Piscina: largo de piscina con los largos calculados en vivo ("750 m = 15 largos"), error claro si no es múltiplo; **carriles habilitados** (ej. del 2 al 7) y máximo por carril.
+- [x] Aguas abiertas: se desactiva lo de carriles y aparecen las **vueltas al circuito** y los **puntos de control** (boyas con nombre, orden y metros desde la largada; se agregan, ordenan y borran; el último es la salida del agua).
+- [x] Común: hora de largada (opcional), cuenta regresiva (3 / 5 / 10 s) y aviso de doble toque (segundos mínimos por largo o tramo).
 
 *Debajo:*
-- [ ] Cuadro amarillo "Ciclismo" y cuadro verde "Running" con su distancia y la etiqueta "Próximamente".
+- [x] Cuadro amarillo "Ciclismo" y cuadro verde "Running" con su distancia y la etiqueta "Próximamente".
 
 *Categorías* (paso 14):
 - [ ] Crear o editar categorías: nombre, género y rango de edad opcionales.
@@ -228,11 +228,11 @@ El admin mínimo (paso 7) cubre: crear, editar y borrar evento con el formulario
 
 **A4 · Participantes**
 - [ ] Lista con buscador por dorsal o nombre y filtros por distancia (si hay más de una), categoría y estado.
-- [ ] Alta manual: nombre, apellido, dorsal, género, año de nacimiento, club (opcional), distancia (si hay más de una), categoría (sugerida con `categoryFor`) y, opcional, el correo de su cuenta para vincularla.
+- [x] Alta manual: nombre, apellido, dorsal, género, año de nacimiento, club (opcional), distancia (si hay más de una), categoría (sugerida con `categoryFor`) y, opcional, el correo de su cuenta para vincularla.
 - [ ] Importar CSV (`dorsal,nombre,apellido,distancia,categoria,genero,club`; `distancia` se puede omitir si hay una sola). Vista previa con errores por fila (dorsal repetido, distancia o categoría inexistente, categoría de otra distancia) antes de confirmar.
 
 **A5 · Jueces**
-- [ ] Asignar cuentas al evento como juez o juez principal, por correo.
+- [x] Asignar cuentas al evento como juez o juez principal, por correo.
 
 ### Juez
 
@@ -249,7 +249,7 @@ El admin mínimo (paso 7) cubre: crear, editar y borrar evento con el formulario
 - [x] Los eventos de prueba llevan la etiqueta "PRUEBA".
 - [x] Developer: ve todos los eventos y el selector "Ver como" (Juez principal, Juez, Participante).
 - [x] **Siempre se muestra** (no se salta aunque haya un solo evento).
-- [ ] Si es developer, botón "Administrar" que lleva a A1.
+- [x] Si es developer, botón "Administrar" que lleva a A1.
 
 **J3 · Etapa**
 - [x] Título "¿Dónde vas a estar?" con tres tarjetas grandes: Natación habilitada; Ciclismo y Running como "Próximamente".

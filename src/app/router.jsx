@@ -6,7 +6,10 @@ import MyEventsPage from '../features/events/MyEventsPage.jsx';
 import StagePage from '../features/events/StagePage.jsx';
 import RacePickerPage from '../features/events/RacePickerPage.jsx';
 import SwimShellPage from '../features/swim/SwimShellPage.jsx';
-import AdminPlaceholderPage from '../features/admin/AdminPlaceholderPage.jsx';
+import AdminEventsPage from '../features/admin/AdminEventsPage.jsx';
+import EventAdminPage from '../features/admin/EventAdminPage.jsx';
+import EventFormPage from '../features/admin/EventFormPage.jsx';
+import ParticipantFormPage from '../features/admin/ParticipantFormPage.jsx';
 import UiKitPage from '../features/uikit/UiKitPage.jsx';
 
 export const router = createBrowserRouter([
@@ -23,7 +26,11 @@ export const router = createBrowserRouter([
           { path: 'eventos/:eventId/natacion', element: <RacePickerPage /> },
           { path: 'natacion/:raceId/:tab', element: <SwimShellPage /> },
           { path: 'natacion/:raceId', element: <Navigate to="carril" replace /> },
-          { path: 'admin/:eventId', element: <AdminPlaceholderPage /> },
+          { path: 'admin', element: <AdminEventsPage /> },
+          { path: 'admin/nuevo', element: <EventFormPage /> },
+          { path: 'admin/:eventId', element: <EventAdminPage /> },
+          { path: 'admin/:eventId/configuracion', element: <EventFormPage /> },
+          { path: 'admin/:eventId/participantes/nuevo', element: <ParticipantFormPage /> },
         ],
       },
       { path: '*', element: <Navigate to="/" replace /> },

@@ -1,5 +1,5 @@
 import { defaultDistances } from '../domain/modalities.js';
-import { ageInYear, categoryFor } from '../domain/categories.js';
+import { ageInYear, categoryFor, defaultCategories } from '../domain/categories.js';
 import { localDate } from '../domain/dates.js';
 import { newId } from '../lib/ids.js';
 import { toRow } from './repo/rows.js';
@@ -39,15 +39,6 @@ const SWIMMERS = [
 ];
 
 // [nombre, género, edad mínima, edad máxima]
-const CATEGORIES = [
-  ['Damas 18–29', 'F', 18, 29],
-  ['Damas 30–39', 'F', 30, 39],
-  ['Damas 40+', 'F', 40, null],
-  ['Varones 18–29', 'M', 18, 29],
-  ['Varones 30–39', 'M', 30, 39],
-  ['Varones 40+', 'M', 40, null],
-];
-
 /**
  * Milisegundos de una hora local del mismo día que `ms`.
  * @param {number} ms
@@ -88,12 +79,10 @@ export function buildTestEvent({ at, userId }) {
     scheduledStartAt: atLocalTime(at, 7, 0),
     countdownSeconds: 5,
   };
-  const categories = CATEGORIES.map(([name, gender, ageMin, ageMax]) => ({
+  const categories = defaultCategories().map(({ ageMax, ...rest }) => ({
     id: newId(),
     raceId: race.id,
-    name,
-    gender,
-    ageMin,
+    ...rest,
     ...(ageMax != null ? { ageMax } : {}),
   }));
   const participants = [];

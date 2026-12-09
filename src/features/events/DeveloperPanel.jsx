@@ -1,9 +1,7 @@
-import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { motion } from 'motion/react';
-import { FlaskConical } from 'lucide-react';
-import { createTestEvent } from '../../data/repo/devTools.js';
+import { Settings2 } from 'lucide-react';
 import { useSessionStore } from '../../app/useSessionStore.js';
-import { useToastStore } from '../../app/useToastStore.js';
 import Button from '../../components/ui/Button.jsx';
 
 const VIEW_AS = [
@@ -14,29 +12,12 @@ const VIEW_AS = [
 
 /**
  * Herramientas del developer en "Tus eventos": "Ver como" (usar la app exactamente como cada
- * rol) y "Crear evento de prueba".
- *
- * @param {object} props
- * @param {string} props.userId
+ * rol) y el acceso a la administración (eventos, participantes, jueces y eventos de prueba).
  */
-export default function DeveloperPanel({ userId }) {
+export default function DeveloperPanel() {
   const viewAs = useSessionStore((s) => s.viewAs);
   const setViewAs = useSessionStore((s) => s.setViewAs);
-  const showToast = useToastStore((s) => s.showToast);
-  const [busy, setBusy] = useState(false);
-
-  const create = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await createTestEvent(userId);
-      showToast('Evento de prueba creado.');
-    } catch (err) {
-      showToast(err.message);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const navigate = useNavigate();
 
   return (
     <section
@@ -65,9 +46,9 @@ export default function DeveloperPanel({ userId }) {
           })}
         </div>
       </div>
-      <Button variant="ghost" size="md" block disabled={busy} onClick={create}>
-        <FlaskConical size={16} aria-hidden="true" />
-        {busy ? 'Creando…' : 'Crear evento de prueba'}
+      <Button variant="ghost" size="md" block onClick={() => navigate('/admin')}>
+        <Settings2 size={16} aria-hidden="true" />
+        Administración
       </Button>
     </section>
   );

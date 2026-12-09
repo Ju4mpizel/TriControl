@@ -49,12 +49,12 @@ export default function MyEventsPage() {
       </div>
       <p className="-mt-1.5 text-[13px] text-mut">Tus eventos</p>
 
-      {isDeveloper && <DeveloperPanel userId={user.id} />}
+      {isDeveloper && <DeveloperPanel />}
 
       {items && items.length === 0 && (
         <EmptyState className="mt-2">
           {isDeveloper
-            ? 'Todavía no hay eventos. Crea uno de prueba para empezar.'
+            ? 'Todavía no hay eventos. Créalos desde Administración.'
             : 'No tienes eventos asignados como juez. Pídele al organizador que te agregue.'}
         </EmptyState>
       )}
