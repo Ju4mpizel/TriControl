@@ -21,7 +21,7 @@ export function timeline(defaults = {}) {
     return {
       id: `e${seq}`,
       eventId: 'ev1',
-      waveId: 'w1',
+      raceId: 'r1',
       attempt: defaults.attempt ?? 1,
       type,
       capturedAt,

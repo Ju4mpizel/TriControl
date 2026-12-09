@@ -4,12 +4,23 @@ import { motion } from 'motion/react';
 import { useUiStore } from './useUiStore.js';
 import { useToastStore } from './useToastStore.js';
 import Toast from '../components/ui/Toast.jsx';
+import { onLiveError } from '../data/repo/live.js';
+import { toRepoError } from '../data/repo/records.js';
 
 export default function AppLayout() {
   const phase = useUiStore((s) => s.phase);
   const { pathname } = useLocation();
   const toast = useToastStore((s) => s.toast);
   const clearToast = useToastStore((s) => s.clearToast);
+  const showToast = useToastStore((s) => s.showToast);
+
+  // Si una consulta a la base falla (por ejemplo, sin señal), se avisa con un toast.
+  useEffect(() => {
+    onLiveError((err) => {
+      console.error(err);
+      showToast(toRepoError(err).message);
+    });
+  }, [showToast]);
 
   useEffect(() => {
     const root = document.documentElement;

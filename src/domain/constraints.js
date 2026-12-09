@@ -8,12 +8,17 @@
 const OK = /** @type {const} */ ({ ok: true });
 
 /**
- * Normaliza un dorsal para comparar: sin espacios. "015" y "15" son distintos a propósito,
- * porque el dorsal es lo que lleva impreso el nadador.
- * @param {string} bib
+ * Normaliza un dorsal para comparar. El dorsal es un número entero (`docs/DATABASE.md`):
+ * "015" y "15" son el mismo. Sin número válido devuelve "".
+ * @param {string | number} bib
  * @returns {string}
  */
-export const normalizeBib = (bib) => String(bib ?? '').trim();
+export function normalizeBib(bib) {
+  const clean = String(bib ?? '').trim();
+  if (!/^\d+$/.test(clean)) return clean;
+  const n = Number(clean);
+  return n > 0 ? String(n) : '';
+}
 
 /**
  * El dorsal debe ser único dentro del evento.
@@ -33,11 +38,14 @@ export function checkBibAvailable(registrations, candidate) {
     : OK;
 }
 
-const laneInvalid = (lanes) => ({
+const laneInvalid = (lane) => ({
   ok: false,
   code: 'LANE_INVALID',
-  message: `El carril debe estar entre 1 y ${lanes}.`,
+  message: `El carril ${lane} no está habilitado.`,
 });
+
+/** ¿El carril está entre los habilitados de la distancia? */
+const enabled = (laneNumbers, lane) => Number.isInteger(lane) && laneNumbers.includes(lane);
 
 const laneTaken = (lane) => ({
   ok: false,
@@ -46,23 +54,23 @@ const laneTaken = (lane) => ({
 });
 
 /** ¿Hay en ese carril nadadores de otro juez? */
-const takenByOther = (waveAssignments, lane, judgeId) =>
-  waveAssignments.some((a) => a.lane === lane && a.judgeId !== judgeId);
+const takenByOther = (assignments, lane, judgeId) =>
+  assignments.some((a) => a.lane === lane && a.judgeId !== judgeId);
 
 /**
- * Asignar un nadador a un carril: carril válido, del mismo juez (un carril es de un solo juez),
- * nadador sin otro carril en la largada y carril con lugar.
+ * Asignar un nadador a un carril: carril habilitado, del mismo juez (un carril es de un solo
+ * juez), nadador sin otro carril en la distancia y carril con lugar.
  *
- * @param {{ registrationId: string, lane: number, judgeId?: string }[]} waveAssignments Asignaciones de la largada.
+ * @param {{ registrationId: string, lane: number, judgeId?: string }[]} assignments Asignaciones de la distancia.
  * @param {{ registrationId: string, lane: number, judgeId?: string }} candidate
- * @param {{ lanes: number, maxPerLane: number }} limits
+ * @param {{ laneNumbers: number[], maxPerLane: number }} limits
  * @returns {Check}
  */
-export function checkLaneAssignment(waveAssignments, candidate, { lanes, maxPerLane }) {
+export function checkLaneAssignment(assignments, candidate, { laneNumbers, maxPerLane }) {
   const { registrationId, lane, judgeId } = candidate;
-  if (!Number.isInteger(lane) || lane < 1 || lane > lanes) return laneInvalid(lanes);
-  if (takenByOther(waveAssignments, lane, judgeId)) return laneTaken(lane);
-  const current = waveAssignments.find((a) => a.registrationId === registrationId);
+  if (!enabled(laneNumbers, lane)) return laneInvalid(lane);
+  if (takenByOther(assignments, lane, judgeId)) return laneTaken(lane);
+  const current = assignments.find((a) => a.registrationId === registrationId);
   if (current) {
     return {
       ok: false,
@@ -70,7 +78,7 @@ export function checkLaneAssignment(waveAssignments, candidate, { lanes, maxPerL
       message: `Este nadador ya está en el carril ${current.lane}.`,
     };
   }
-  const inLane = waveAssignments.filter((a) => a.lane === lane).length;
+  const inLane = assignments.filter((a) => a.lane === lane).length;
   if (inLane >= maxPerLane) {
     return {
       ok: false,
@@ -82,36 +90,31 @@ export function checkLaneAssignment(waveAssignments, candidate, { lanes, maxPerL
 }
 
 /**
- * Cambiarse de carril con todos sus nadadores: el carril de destino debe existir y no tener
- * nadadores de otro juez.
+ * Cambiarse de carril con todos sus nadadores: el carril de destino debe estar habilitado y no
+ * tener nadadores de otro juez.
  *
- * @param {{ lane: number, judgeId: string }[]} waveAssignments Asignaciones de la largada.
+ * @param {{ lane: number, judgeId: string }[]} assignments Asignaciones de la distancia.
  * @param {string} judgeId
  * @param {number} toLane
- * @param {{ lanes: number }} limits
+ * @param {{ laneNumbers: number[] }} limits
  * @returns {Check}
  */
-export function checkLaneMove(waveAssignments, judgeId, toLane, { lanes }) {
-  if (!Number.isInteger(toLane) || toLane < 1 || toLane > lanes) return laneInvalid(lanes);
-  if (takenByOther(waveAssignments, toLane, judgeId)) return laneTaken(toLane);
+export function checkLaneMove(assignments, judgeId, toLane, { laneNumbers }) {
+  if (!enabled(laneNumbers, toLane)) return laneInvalid(toLane);
+  if (takenByOther(assignments, toLane, judgeId)) return laneTaken(toLane);
   return OK;
 }
 
 /**
- * La largada y la categoría de una inscripción deben ser de su misma distancia.
+ * La categoría de una inscripción debe ser de su misma distancia.
  *
  * @param {string} raceId Distancia de la inscripción.
- * @param {{ raceId: string } | null | undefined} wave
  * @param {{ raceId: string } | null | undefined} category
  * @returns {Check}
  */
-export function checkSameRace(raceId, wave, category) {
-  if (!wave) return { ok: false, code: 'WAVE_NOT_FOUND', message: 'La largada no existe.' };
+export function checkSameRace(raceId, category) {
   if (!category) {
     return { ok: false, code: 'CATEGORY_NOT_FOUND', message: 'La categoría no existe.' };
-  }
-  if (wave.raceId !== raceId) {
-    return { ok: false, code: 'WAVE_OTHER_RACE', message: 'La largada es de otra distancia.' };
   }
   if (category.raceId !== raceId) {
     return {

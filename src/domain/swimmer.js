@@ -40,12 +40,12 @@ import { TIMING } from './timingEvents.js';
  *   timeline: import('./waveClock.js').WaveTimeline,
  *   lengthsRequired: number,
  *   swimDistance: number,
- *   minLengthSeconds: number,
+ *   minSplitSeconds: number,
  * }} options
  * @returns {SwimmerResult}
  */
 export function swimmerResult(active, registrationId, options) {
-  const { timeline, lengthsRequired, swimDistance, minLengthSeconds } = options;
+  const { timeline, lengthsRequired, swimDistance, minSplitSeconds } = options;
   const start = timeline.startedAt;
   const mine = active.filter((e) => e.registrationId === registrationId);
   const exit = start == null ? undefined : mine.find((e) => e.type === TIMING.SWIM_EXIT);
@@ -69,7 +69,7 @@ export function swimmerResult(active, registrationId, options) {
       splitMs,
       cumulativeMs: netElapsed(timeline, start, e.capturedAt),
       fastest: false,
-      doubleTouch: splitMs < minLengthSeconds * 1000,
+      doubleTouch: splitMs < minSplitSeconds * 1000,
     };
   });
 

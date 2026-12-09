@@ -1,55 +1,22 @@
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../db.js';
+import { fromRow } from './rows.js';
+import { sb, useLive } from './live.js';
+import { unwrap } from './records.js';
 
 /**
- * Un evento. `undefined` mientras carga, `null` si no existe.
+ * Un evento. `undefined` mientras carga, `null` si no existe o no se puede ver.
  * @param {string | null | undefined} eventId
+ * @returns {import('../db.js').TriEvent | null | undefined}
  */
 export function useEvent(eventId) {
-  return useLiveQuery(
-    async () => (eventId ? ((await db.events.get(eventId)) ?? null) : null),
+  return useLive(
+    async () => {
+      if (!eventId) return null;
+      const row = unwrap(await sb().from('events').select('*').eq('id', eventId).maybeSingle());
+      return row ? fromRow(row) : null;
+    },
     [eventId],
+    ['events'],
   );
-}
-
-/**
- * Eventos en los que el usuario es juez o juez principal, ordenados por fecha.
- * @param {string} userId
- * @returns {Promise<{ event: import('../db.js').TriEvent, role: 'judge' | 'head_judge' }[]>}
- */
-export async function listEventsForUser(userId) {
-  if (!userId) return [];
-  const staff = await db.eventStaff.where('userId').equals(userId).toArray();
-  const events = await db.events.bulkGet(staff.map((s) => s.eventId));
-  return staff
-    .map((s, i) => ({ event: events[i], role: s.role }))
-    .filter((x) => x.event)
-    .sort((a, b) => a.event.date.localeCompare(b.event.date));
-}
-
-/**
- * Hook de `listEventsForUser`. `undefined` mientras carga.
- * @param {string | null | undefined} userId
- */
-export function useEventsForUser(userId) {
-  return useLiveQuery(() => listEventsForUser(userId), [userId]);
-}
-
-/**
- * Jueces de un evento con su rol.
- * @param {string} eventId
- * @returns {Promise<import('../db.js').EventStaff[]>}
- */
-export function listEventStaff(eventId) {
-  return db.eventStaff.where('eventId').equals(eventId).toArray();
-}
-
-/**
- * Hook de `listEventStaff`. `undefined` mientras carga.
- * @param {string | null | undefined} eventId
- */
-export function useEventStaff(eventId) {
-  return useLiveQuery(async () => (eventId ? listEventStaff(eventId) : []), [eventId]);
 }
 
 /**
@@ -64,67 +31,85 @@ export function useEventStaff(eventId) {
  */
 
 /**
- * Eventos de la pantalla "Tus eventos". El admin ve todos (para administrarlos); un juez, solo
- * aquellos en los que está asignado. Cada uno con la primera hora de largada programada, los
- * nombres de sus distancias y la cantidad de inscritos.
+ * Eventos de la pantalla "Tus eventos".
+ * - Developer: todos, con el rol elegido en "Ver como" (no necesita estar asignado).
+ * - Usuario: solo aquellos en los que es juez o juez principal.
+ * Cada uno con la primera hora de largada programada, los nombres de sus distancias y la
+ * cantidad de inscritos.
  *
- * @param {string | null | undefined} userId
+ * @param {import('./users.js').Profile | null | undefined} user
+ * @param {'judge' | 'head_judge' | null} viewAs Rol del developer en "Ver como".
  * @returns {Promise<HomeEvent[]>}
  */
-export async function listHomeEvents(userId) {
-  if (!userId) return [];
-  const user = await db.users.get(userId);
+export async function listHomeEvents(user, viewAs) {
   if (!user) return [];
-  const isAdmin = user.globalRole === 'admin';
-  const staff = await db.eventStaff.where('userId').equals(userId).toArray();
-  const roleByEvent = new Map(staff.map((s) => [s.eventId, s.role]));
-  const events = isAdmin
-    ? await db.events.toArray()
-    : (await db.events.bulkGet(staff.map((s) => s.eventId))).filter(Boolean);
+  const isDeveloper = user.globalRole === 'developer';
+  const base = 'id, name, date, location, status, is_test, max_participants';
+  const nested = 'races(name, scheduled_start_at), registrations(count)';
+  const query = isDeveloper
+    ? sb().from('events').select(`${base}, ${nested}`)
+    : sb()
+        .from('events')
+        .select(`${base}, ${nested}, event_staff!inner(role, user_id)`)
+        .eq('event_staff.user_id', user.id);
+  const rows = unwrap(await query);
 
-  const rows = await Promise.all(
-    events.map(async (event) => {
-      const [races, waves, registrationCount] = await Promise.all([
-        db.races.where('eventId').equals(event.id).sortBy('name'),
-        db.waves.where('eventId').equals(event.id).toArray(),
-        db.registrations.where('eventId').equals(event.id).count(),
-      ]);
-      const starts = waves.map((w) => w.scheduledStartAt).filter((t) => t != null);
+  return rows
+    .map((row) => {
+      const { races = [], registrations = [], eventStaff = [], ...event } = fromRow(row);
+      const starts = races.map((r) => r.scheduledStartAt).filter((t) => t != null);
       return {
         event,
-        role: roleByEvent.get(event.id) ?? null,
-        canAdmin: isAdmin,
+        role: isDeveloper ? viewAs : (eventStaff[0]?.role ?? null),
+        canAdmin: isDeveloper,
         firstStartAt: starts.length ? Math.min(...starts) : null,
-        raceNames: races.map((r) => r.name),
-        registrationCount,
+        raceNames: races.map((r) => r.name).sort((a, b) => a.localeCompare(b, 'es')),
+        registrationCount: registrations[0]?.count ?? 0,
       };
-    }),
-  );
-  return rows.sort(
-    (a, b) =>
-      a.event.date.localeCompare(b.event.date) ||
-      (a.firstStartAt ?? Infinity) - (b.firstStartAt ?? Infinity),
-  );
+    })
+    .sort(
+      (a, b) =>
+        a.event.date.localeCompare(b.event.date) ||
+        (a.firstStartAt ?? Infinity) - (b.firstStartAt ?? Infinity),
+    );
 }
 
 /**
  * Hook de `listHomeEvents`. `undefined` mientras carga.
- * @param {string | null | undefined} userId
+ * @param {import('./users.js').Profile | null | undefined} user
+ * @param {'judge' | 'head_judge' | null} viewAs
  */
-export function useHomeEvents(userId) {
-  return useLiveQuery(() => listHomeEvents(userId), [userId]);
+export function useHomeEvents(user, viewAs) {
+  return useLive(
+    () => listHomeEvents(user, viewAs),
+    [user?.id, user?.globalRole, viewAs],
+    ['events', 'races', 'registrations', 'event_staff'],
+  );
 }
 
 /**
- * Rol del usuario como juez en un evento. `undefined` mientras carga, `null` si no está asignado.
+ * Rol de la cuenta como juez en un evento, según `event_staff`. `undefined` mientras carga,
+ * `null` si no está asignada. (El rol del developer lo decide "Ver como": ver
+ * `app/useEventRole.js`.)
  * @param {string | null | undefined} eventId
  * @param {string | null | undefined} userId
  * @returns {'judge' | 'head_judge' | null | undefined}
  */
-export function useMyRole(eventId, userId) {
-  return useLiveQuery(async () => {
-    if (!eventId || !userId) return null;
-    const staff = await db.eventStaff.where({ eventId, userId }).first();
-    return staff?.role ?? null;
-  }, [eventId, userId]);
+export function useStaffRole(eventId, userId) {
+  return useLive(
+    async () => {
+      if (!eventId || !userId) return null;
+      const row = unwrap(
+        await sb()
+          .from('event_staff')
+          .select('role')
+          .eq('event_id', eventId)
+          .eq('user_id', userId)
+          .maybeSingle(),
+      );
+      return row?.role ?? null;
+    },
+    [eventId, userId],
+    ['event_staff'],
+  );
 }

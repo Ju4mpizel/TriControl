@@ -4,7 +4,7 @@ import { rankRows } from './ranking.js';
 import { getWaveClock } from './waveClock.js';
 import { at, timeline, voided } from './testing/fixtures.js';
 
-const SUPER_SPRINT = { lengthsRequired: 6, swimDistance: 300, minLengthSeconds: 20 };
+const SUPER_SPRINT = { lengthsRequired: 6, swimDistance: 300, minSplitSeconds: 20 };
 
 /** Resultado de r1 con los registros dados, mirados a la hora `nowSec`. */
 function r1(events, opts = SUPER_SPRINT, nowSec = 1000) {

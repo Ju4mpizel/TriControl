@@ -1,5 +1,5 @@
 /**
- * Vista de los carriles de una largada desde el punto de vista de un juez (SPEC J5).
+ * Vista de los carriles de una distancia desde el punto de vista de un juez (SPEC J5).
  *
  * @typedef {{ registrationId: string, lane: number, judgeId: string }} Assignment
  * @typedef {{
@@ -14,12 +14,13 @@
  * Calcula el carril del juez, a quién tiene y qué carriles y nadadores son de otros.
  *
  * El carril del juez es, en orden: el de sus nadadores ya asignados; el que eligió antes de
- * tener nadadores (si sigue libre); o el primer carril libre. `null` si todos están tomados.
+ * tener nadadores (si sigue libre); o el primer carril habilitado libre. `null` si todos están
+ * tomados.
  *
- * @param {{ assignments: Assignment[], judgeId: string, lanes: number, chosenLane?: number | null }} input
+ * @param {{ assignments: Assignment[], judgeId: string, laneNumbers: number[], chosenLane?: number | null }} input
  * @returns {LaneBoard}
  */
-export function laneBoard({ assignments, judgeId, lanes, chosenLane = null }) {
+export function laneBoard({ assignments, judgeId, laneNumbers, chosenLane = null }) {
   const owners = new Map();
   const takenBy = new Map();
   const mine = new Set();
@@ -33,17 +34,10 @@ export function laneBoard({ assignments, judgeId, lanes, chosenLane = null }) {
       takenBy.set(a.registrationId, { lane: a.lane, judgeId: a.judgeId });
     }
   }
-  const free = (lane) => Number.isInteger(lane) && lane >= 1 && lane <= lanes && !owners.has(lane);
+  const free = (lane) => laneNumbers.includes(lane) && !owners.has(lane);
   let myLane = assignedLane;
   if (myLane == null && free(chosenLane)) myLane = chosenLane;
-  if (myLane == null) {
-    for (let lane = 1; lane <= lanes; lane += 1) {
-      if (free(lane)) {
-        myLane = lane;
-        break;
-      }
-    }
-  }
+  if (myLane == null) myLane = laneNumbers.find(free) ?? null;
   return { myLane, mine, owners, takenBy };
 }
 

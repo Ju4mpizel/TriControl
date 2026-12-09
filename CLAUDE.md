@@ -38,7 +38,7 @@ pnpm test       # Vitest
 pnpm lint       # ESLint
 ```
 
-Variables de entorno en `.env.local` (nunca en git; ver `.env.example`): `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+Variables de entorno en `.env.local` (nunca en git; ver `.env.example`): `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (la "publishable key", `sb_publishable_...`).
 
 Un paso está terminado cuando `pnpm lint`, `pnpm test` y `pnpm build` pasan sin errores y lo verificaste en el navegador a 390 px de ancho.
 
@@ -66,7 +66,7 @@ src/
 ├─ components/ui/       piezas reutilizables (ver Diseño)
 ├─ domain/              lógica pura: tiempos, parciales, puestos, validaciones
 ├─ data/
-│  ├─ supabase.js       cliente de Supabase (solo clave anon)
+│  ├─ supabase.js       cliente de Supabase (solo publishable key)
 │  ├─ db.js             esquema Dexie (bandeja de salida)
 │  └─ repo/             ÚNICA puerta de acceso a datos + hooks (Supabase, Dexie, Realtime)
 ├─ lib/                 clock.js, ids.js, csv.js, haptics.js
@@ -83,7 +83,7 @@ Los tests van al lado de cada archivo (`ranking.js` + `ranking.test.js`).
 4. **IDs** con `crypto.randomUUID()`.
 5. **La hora sale de `lib/clock.js`** (`now()`), nunca de `Date.now()` suelto.
 6. **`src/domain/` es JavaScript puro**, sin React, Dexie ni Supabase, y con tests usando horas fijas.
-7. **Nunca usar la `service_role` de Supabase** en el código, en `.env*`, en scripts ni en el repositorio. La app usa solo la clave `anon`; los permisos los dan las políticas RLS, que van en todas las tablas.
+7. **Nunca usar la secret key de Supabase** (`sb_secret_...`, antes `service_role`) en el código, en `.env*`, en scripts ni en el repositorio. La app usa solo la publishable key (`sb_publishable_...`); los permisos los dan las políticas RLS, que van en todas las tablas.
 8. **Roles:** globales `developer` y `user`; por evento `head_judge` y `judge` (`eventStaff`). El developer puede todo y usa "Ver como" para ver la app como cada rol.
 
 ## Diseño
@@ -112,6 +112,7 @@ Deben sentirse rápidas y útiles, nunca lentas ni decorativas en exceso:
 - Olas animadas detrás del reloj de natación; círculos y el ícono `docs/demo/tri.png` en el login.
 - Todo respeta `prefers-reduced-motion` (`MotionConfig reducedMotion="user"`).
 - En el cronómetro, nada que distraiga al juez.
+- Las actualizaciones en tiempo real nunca muestran estado de carga ni parpadeos: los cambios se animan en su lugar.
 
 ## Convenciones
 

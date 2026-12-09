@@ -9,6 +9,8 @@ import Button from '../../components/ui/Button.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
 import Screen from '../../components/ui/Screen.jsx';
 import EventCard from './EventCard.jsx';
+import DeveloperPanel from './DeveloperPanel.jsx';
+import { useViewAsRole } from '../../app/useEventRole.js';
 
 /** J2 · Tus eventos, agrupados en Hoy, Próximos y Anteriores. */
 export default function MyEventsPage() {
@@ -17,9 +19,10 @@ export default function MyEventsPage() {
   const logout = useSessionStore((s) => s.logout);
   const selectEvent = useSessionStore((s) => s.selectEvent);
   const navigate = useNavigate();
-  const items = useHomeEvents(user.id);
+  const viewAsRole = useViewAsRole(user);
+  const items = useHomeEvents(user, viewAsRole);
   const today = localDate(now());
-  const isAdmin = user.globalRole === 'admin';
+  const isDeveloper = user.globalRole === 'developer';
   const groups = items ? groupByDay(items, (x) => x.event.date, today) : [];
 
   return (
@@ -36,8 +39,8 @@ export default function MyEventsPage() {
           size="md"
           aria-label="Salir"
           className="size-11 !rounded-full !px-0"
-          onClick={() => {
-            logout();
+          onClick={async () => {
+            await logout();
             navigate('/', { replace: true });
           }}
         >
@@ -46,10 +49,12 @@ export default function MyEventsPage() {
       </div>
       <p className="-mt-1.5 text-[13px] text-mut">Tus eventos</p>
 
+      {isDeveloper && <DeveloperPanel userId={user.id} />}
+
       {items && items.length === 0 && (
         <EmptyState className="mt-2">
-          {isAdmin
-            ? 'Todavía no hay eventos en este dispositivo.'
+          {isDeveloper
+            ? 'Todavía no hay eventos. Crea uno de prueba para empezar.'
             : 'No tienes eventos asignados como juez. Pídele al organizador que te agregue.'}
         </EmptyState>
       )}

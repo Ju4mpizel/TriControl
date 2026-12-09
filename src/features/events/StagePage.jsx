@@ -1,8 +1,9 @@
 import { useNavigate, useOutletContext, useParams } from 'react-router';
 import { motion } from 'motion/react';
 import { Bike, Footprints, Waves } from 'lucide-react';
-import { useEvent, useMyRole } from '../../data/repo/events.js';
-import { useRaceOverview } from '../../data/repo/waves.js';
+import { useEvent } from '../../data/repo/events.js';
+import { useEventRole } from '../../app/useEventRole.js';
+import { useRaceOverview } from '../../data/repo/races.js';
 import { useUiStore } from '../../app/useUiStore.js';
 import { usePhase } from '../../app/usePhase.js';
 import Screen from '../../components/ui/Screen.jsx';
@@ -24,7 +25,7 @@ export default function StagePage() {
   const { user } = useOutletContext();
   const navigate = useNavigate();
   const event = useEvent(eventId);
-  const role = useMyRole(eventId, user.id);
+  const role = useEventRole(eventId, user);
   const races = useRaceOverview(eventId);
   const setPhase = useUiStore((s) => s.setPhase);
 

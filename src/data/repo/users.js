@@ -1,69 +1,45 @@
-import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from '../db.js';
+import { fromRow } from './rows.js';
+import { sb, useLive } from './live.js';
+import { unwrap } from './records.js';
 
 /**
- * Busca un usuario por correo (sin distinguir mayúsculas).
- * @param {string} email
- * @returns {Promise<import('../db.js').User | null>}
+ * @typedef {{ id: string, name: string, email: string, globalRole: 'developer' | 'user' }} Profile
  */
-export async function findUserByEmail(email) {
-  const clean = String(email ?? '')
-    .trim()
-    .toLowerCase();
-  if (!clean) return null;
-  return (await db.users.where('email').equals(clean).first()) ?? null;
-}
 
 /**
- * Un usuario. `undefined` mientras carga, `null` si no existe.
+ * Perfil de una cuenta. `undefined` mientras carga, `null` si no existe (o no se puede ver).
  * @param {string | null | undefined} userId
+ * @returns {Profile | null | undefined}
  */
-export function useUser(userId) {
-  return useLiveQuery(
-    async () => (userId ? ((await db.users.get(userId)) ?? null) : null),
+export function useProfile(userId) {
+  return useLive(
+    async () => {
+      if (!userId) return null;
+      const row = unwrap(await sb().from('profiles').select('*').eq('id', userId).maybeSingle());
+      return row ? fromRow(row) : null;
+    },
     [userId],
-  );
-}
-
-/** Todos los usuarios, por nombre. `undefined` mientras carga. */
-export function useUsers() {
-  return useLiveQuery(
-    async () => (await db.users.toArray()).sort((a, b) => a.name.localeCompare(b.name, 'es')),
-    [],
+    ['profiles'],
   );
 }
 
 /**
- * Rol que muestra la app para un usuario: administración, juez principal (si lo es en algún
- * evento) o juez.
- * @typedef {'admin' | 'head_judge' | 'judge' | null} AppRole
+ * Nombres de varias cuentas (por ejemplo, los jueces de los carriles). Solo devuelve las que
+ * la cuenta actual puede ver: las que comparten evento con ella. `undefined` mientras carga.
+ * @param {string[]} ids
+ * @returns {Map<string, string> | undefined}
  */
-
-const ROLE_ORDER = { admin: 0, head_judge: 1, judge: 2 };
-
-/**
- * Cuentas del dispositivo para entrar con un toque en la pantalla de ingreso: cada usuario con
- * su rol. Primero administración, después juez principal y jueces, por nombre.
- * @returns {Promise<{ user: import('../db.js').User, role: AppRole }[]>}
- */
-export async function listTestAccounts() {
-  const [users, staff] = await Promise.all([db.users.toArray(), db.eventStaff.toArray()]);
-  const roleOf = (user) => {
-    if (user.globalRole === 'admin') return 'admin';
-    const mine = staff.filter((s) => s.userId === user.id);
-    if (mine.some((s) => s.role === 'head_judge')) return 'head_judge';
-    return mine.length ? 'judge' : null;
-  };
-  return users
-    .map((user) => ({ user, role: roleOf(user) }))
-    .sort(
-      (a, b) =>
-        (ROLE_ORDER[a.role] ?? 9) - (ROLE_ORDER[b.role] ?? 9) ||
-        a.user.name.localeCompare(b.user.name, 'es'),
-    );
-}
-
-/** Hook de `listTestAccounts`. `undefined` mientras carga. */
-export function useTestAccounts() {
-  return useLiveQuery(listTestAccounts, []);
+export function useProfileNames(ids) {
+  const unique = [...new Set(ids)].sort();
+  return useLive(
+    async () => {
+      if (unique.length === 0) return new Map();
+      const rows = unwrap(await sb().from('profiles').select('id, full_name').in('id', unique));
+      return new Map(rows.map((r) => [r.id, r.full_name]));
+    },
+    [unique],
+    ['profiles'],
+    // Cuando otro juez toma un carril aparece un id nuevo: no se vuelve a "cargando".
+    { keepPrevious: true },
+  );
 }

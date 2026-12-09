@@ -1,7 +1,8 @@
 import { Navigate, useNavigate, useOutletContext, useParams } from 'react-router';
 import { motion } from 'motion/react';
-import { useEvent, useMyRole } from '../../data/repo/events.js';
-import { useRaceOverview } from '../../data/repo/waves.js';
+import { useEvent } from '../../data/repo/events.js';
+import { useEventRole } from '../../app/useEventRole.js';
+import { useRaceOverview } from '../../data/repo/races.js';
 import { getModality } from '../../domain/modalities.js';
 import { usePhase } from '../../app/usePhase.js';
 import EmptyState from '../../components/ui/EmptyState.jsx';
@@ -11,7 +12,7 @@ import TopBar from '../../components/ui/TopBar.jsx';
 import NotFound from './NotFound.jsx';
 import { racePath } from './racePaths.js';
 
-/** @type {Record<import('../../data/repo/waves.js').StartDisplayStatus, [string, 'idle' | 'acc' | 'live' | 'ok']>} */
+/** @type {Record<import('../../data/repo/races.js').StartDisplayStatus, [string, 'idle' | 'acc' | 'live' | 'ok']>} */
 const STATUS = {
   idle: ['Sin largar', 'idle'],
   countdown: ['Cuenta regresiva', 'acc'],
@@ -30,7 +31,7 @@ export default function RacePickerPage() {
   const { user } = useOutletContext();
   const navigate = useNavigate();
   const event = useEvent(eventId);
-  const role = useMyRole(eventId, user.id);
+  const role = useEventRole(eventId, user);
   const races = useRaceOverview(eventId);
 
   if (event === undefined || role === undefined || races === undefined) return null;

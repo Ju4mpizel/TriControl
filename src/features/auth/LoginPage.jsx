@@ -1,52 +1,75 @@
-import { useCallback, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router';
-import { Database, Waves } from 'lucide-react';
-import { findUserByEmail, useTestAccounts } from '../../data/repo/users.js';
-import { useDataSummary } from '../../data/repo/devData.js';
-import { useSessionStore } from '../../app/useSessionStore.js';
-import { useToastStore } from '../../app/useToastStore.js';
+import { useState } from 'react';
+import { Navigate } from 'react-router';
+import { Waves } from 'lucide-react';
+import { signIn, signUp, useAuth } from '../../data/repo/auth.js';
+import { supabaseConfigured } from '../../data/supabase.js';
 import { usePhase } from '../../app/usePhase.js';
 import Button from '../../components/ui/Button.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
 import LoginDecor from '../../components/ui/LoginDecor.jsx';
-import Pill from '../../components/ui/Pill.jsx';
 import TextField from '../../components/ui/TextField.jsx';
-import DevDataPanel from '../uikit/DevDataPanel.jsx';
-import { ROLE_LABELS } from '../events/roles.js';
 
-/** J1 · Ingreso. */
+const COPY = {
+  login: {
+    lead: 'Ingresa con tu cuenta.',
+    submit: 'Ingresar',
+    busy: 'Ingresando…',
+    switchText: '¿Primera vez?',
+    switchAction: 'Crear cuenta',
+  },
+  signup: {
+    lead: 'Crea tu cuenta para entrar a la app.',
+    submit: 'Crear cuenta',
+    busy: 'Creando…',
+    switchText: '¿Ya tienes cuenta?',
+    switchAction: 'Ingresar',
+  },
+};
+
+/** J1 · Ingreso con Supabase Auth (correo y contraseña) y alta de cuenta. */
 export default function LoginPage() {
   usePhase(null);
-  const userId = useSessionStore((s) => s.userId);
-  const login = useSessionStore((s) => s.login);
-  const showToast = useToastStore((s) => s.showToast);
-  const accounts = useTestAccounts();
-  const summary = useDataSummary();
-  const navigate = useNavigate();
+  const status = useAuth((s) => s.status);
+  const [mode, setMode] = useState(/** @type {'login' | 'signup'} */ ('login'));
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [devOpen, setDevOpen] = useState(false);
-  const onDevMessage = useCallback((text) => showToast(text), [showToast]);
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  if (userId) return <Navigate to="/eventos" replace />;
+  if (status === 'in') return <Navigate to="/eventos" replace />;
 
-  const enter = (user) => {
-    login(user.id);
-    navigate('/eventos', { replace: true });
-  };
+  const copy = COPY[mode];
+  const signup = mode === 'signup';
 
   const onSubmit = async (e) => {
     e.preventDefault();
-    if (!email.trim()) {
-      setError('Escribe tu correo.');
-      return;
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      if (signup) {
+        const res = await signUp({ name, email, password });
+        if (res.error) setError(res.error);
+        else if (res.confirmEmail) {
+          setNotice('Te enviamos un correo para confirmar tu cuenta. Después vuelve a ingresar.');
+          setMode('login');
+          setPassword('');
+        }
+      } else {
+        setError(await signIn(email, password));
+      }
+    } finally {
+      setBusy(false);
     }
-    const user = await findUserByEmail(email);
-    if (!user) {
-      setError('No hay ninguna cuenta con ese correo en este dispositivo.');
-      return;
-    }
-    enter(user);
+  };
+
+  const switchMode = () => {
+    setMode(signup ? 'login' : 'signup');
+    setError('');
+    setNotice('');
   };
 
   return (
@@ -61,83 +84,73 @@ export default function LoginPage() {
         </div>
         <div>
           <h1 className="font-display text-[40px] leading-[1.1] font-semibold">TriControl</h1>
-          <p className="mt-1 text-[15px] text-mut">Ingresa con tu cuenta de juez.</p>
+          <p className="mt-1 text-[15px] text-mut">{copy.lead}</p>
         </div>
 
-        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
-          <TextField
-            label="Correo"
-            type="email"
-            autoComplete="username"
-            inputMode="email"
-            placeholder="tu@correo.com"
-            value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              setError('');
-            }}
-            error={error}
-          />
-          <TextField
-            label="Contraseña"
-            type="password"
-            autoComplete="current-password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          <Button type="submit" variant="white" block>
-            Ingresar
-          </Button>
-        </form>
-
-        <div className="flex items-center gap-2.5 text-xs text-faint before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
-          Cuentas de prueba
-        </div>
-        {accounts?.length ? (
-          <div className="grid grid-cols-2 gap-2">
-            {accounts.map(({ user, role }) => (
-              <Button
-                key={user.id}
-                variant="ghost"
-                className="flex-col !gap-0 px-2.5 py-2.5"
-                onClick={() => enter(user)}
-              >
-                <span className="truncate">{user.name}</span>
-                <small className="text-[13px] text-mut">{ROLE_LABELS[role] ?? 'Sin evento'}</small>
-              </Button>
-            ))}
-          </div>
+        {!supabaseConfigured ? (
+          <EmptyState>
+            Falta configurar Supabase: copia <code>.env.example</code> como <code>.env.local</code>{' '}
+            y completa la URL y la publishable key.
+          </EmptyState>
         ) : (
-          <p className="text-center text-[13px] text-mut">
-            {accounts === undefined
-              ? 'Leyendo…'
-              : 'No hay cuentas en este dispositivo. Carga los datos de prueba.'}
-          </p>
+          <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
+            {signup && (
+              <TextField
+                label="Nombre y apellido"
+                autoComplete="name"
+                placeholder="Ana Mendoza"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            )}
+            <TextField
+              label="Correo"
+              type="email"
+              autoComplete="username"
+              inputMode="email"
+              placeholder="tu@correo.com"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setError('');
+              }}
+            />
+            <TextField
+              label="Contraseña"
+              type="password"
+              autoComplete={signup ? 'new-password' : 'current-password'}
+              placeholder={signup ? 'Al menos 8 caracteres' : '••••••••'}
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setError('');
+              }}
+              error={error}
+            />
+            {notice && (
+              <p role="status" className="text-[13px] text-acc">
+                {notice}
+              </p>
+            )}
+            <Button type="submit" variant="white" block disabled={busy}>
+              {busy ? copy.busy : copy.submit}
+            </Button>
+          </form>
         )}
+      </div>
 
-        <p className="text-center text-xs text-faint">
-          Por ahora la contraseña no se revisa: las cuentas viven en este dispositivo.
+      {supabaseConfigured && (
+        <p className="relative mt-2 text-center text-[13px] text-mut">
+          {copy.switchText}{' '}
+          <button
+            type="button"
+            onClick={switchMode}
+            className="inline-flex min-h-11 items-center px-1 font-semibold text-ink"
+          >
+            {copy.switchAction}
+          </button>
         </p>
-      </div>
-
-      <div className="relative mt-2 flex flex-col items-center gap-3">
-        <button
-          type="button"
-          onClick={() => setDevOpen((v) => !v)}
-          aria-expanded={devOpen}
-          className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-xs text-faint"
-        >
-          <Database size={14} aria-hidden="true" />
-          {devOpen ? 'Ocultar datos de prueba' : 'Datos de prueba'}
-          {summary?.seeded && !devOpen && <Pill tone="acc">Cargados</Pill>}
-        </button>
-        {devOpen && (
-          <div className="w-full">
-            <DevDataPanel onMessage={onDevMessage} />
-          </div>
-        )}
-      </div>
+      )}
     </main>
   );
 }

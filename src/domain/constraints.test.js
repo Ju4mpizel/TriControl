@@ -21,6 +21,15 @@ describe('checkBibAvailable', () => {
     expect(checkBibAvailable(regs, { eventId: 'e1', bib: ' 015 ' }).ok).toBe(false);
   });
 
+  it('el dorsal es un número: 015 y 15 son el mismo', () => {
+    expect(checkBibAvailable(regs, { eventId: 'e1', bib: '15' })).toMatchObject({
+      code: 'BIB_TAKEN',
+      message: 'El dorsal 15 ya está en uso en este evento.',
+    });
+    expect(checkBibAvailable(regs, { eventId: 'e1', bib: 15 }).ok).toBe(false);
+    expect(checkBibAvailable(regs, { eventId: 'e1', bib: '0' }).code).toBe('BIB_EMPTY');
+  });
+
   it('permite el mismo dorsal en otro evento', () => {
     expect(checkBibAvailable(regs, { eventId: 'e2', bib: '015' }).ok).toBe(true);
   });
@@ -37,7 +46,7 @@ describe('checkBibAvailable', () => {
 });
 
 describe('checkLaneAssignment', () => {
-  const limits = { lanes: 6, maxPerLane: 2 };
+  const limits = { laneNumbers: [1, 2, 3, 4, 5, 6], maxPerLane: 2 };
   const assigned = [
     { registrationId: 'a', lane: 1 },
     { registrationId: 'b', lane: 1 },
@@ -58,14 +67,23 @@ describe('checkLaneAssignment', () => {
     expect(res).toMatchObject({ ok: false, code: 'LANE_FULL' });
   });
 
-  it('rechaza un carril fuera de rango', () => {
-    expect(checkLaneAssignment([], { registrationId: 'd', lane: 7 }, limits).code).toBe(
-      'LANE_INVALID',
-    );
+  it('rechaza un carril que no está habilitado', () => {
+    expect(checkLaneAssignment([], { registrationId: 'd', lane: 7 }, limits)).toMatchObject({
+      code: 'LANE_INVALID',
+      message: 'El carril 7 no está habilitado.',
+    });
     expect(checkLaneAssignment([], { registrationId: 'd', lane: 0 }, limits).code).toBe(
       'LANE_INVALID',
     );
   });
+  it('solo acepta los carriles habilitados, aunque no empiecen en 1', () => {
+    const pool = { laneNumbers: [2, 3, 4, 5, 6, 7], maxPerLane: 5 };
+    expect(checkLaneAssignment([], { registrationId: 'd', lane: 7 }, pool).ok).toBe(true);
+    expect(checkLaneAssignment([], { registrationId: 'd', lane: 1 }, pool).code).toBe(
+      'LANE_INVALID',
+    );
+  });
+
   it('un carril es de un solo juez', () => {
     const mine = [{ registrationId: 'a', lane: 3, judgeId: 'j1' }];
     expect(
@@ -82,7 +100,7 @@ describe('checkLaneAssignment', () => {
 });
 
 describe('checkLaneMove', () => {
-  const limits = { lanes: 6 };
+  const limits = { laneNumbers: [1, 2, 3, 4, 5, 6] };
   const assigned = [
     { lane: 1, judgeId: 'j1' },
     { lane: 2, judgeId: 'j2' },
@@ -100,23 +118,17 @@ describe('checkLaneMove', () => {
 });
 
 describe('checkSameRace', () => {
-  const wave = { raceId: 'sprint' };
   const cat = { raceId: 'sprint' };
 
-  it('acepta largada y categoría de la misma distancia', () => {
-    expect(checkSameRace('sprint', wave, cat).ok).toBe(true);
-  });
-
-  it('rechaza una largada de otra distancia', () => {
-    expect(checkSameRace('olympic', wave, { raceId: 'olympic' }).code).toBe('WAVE_OTHER_RACE');
+  it('acepta una categoría de la misma distancia', () => {
+    expect(checkSameRace('sprint', cat).ok).toBe(true);
   });
 
   it('rechaza una categoría de otra distancia', () => {
-    expect(checkSameRace('sprint', wave, { raceId: 'olympic' }).code).toBe('CATEGORY_OTHER_RACE');
+    expect(checkSameRace('sprint', { raceId: 'olympic' }).code).toBe('CATEGORY_OTHER_RACE');
   });
 
-  it('rechaza largada o categoría inexistentes', () => {
-    expect(checkSameRace('sprint', null, cat).code).toBe('WAVE_NOT_FOUND');
-    expect(checkSameRace('sprint', wave, undefined).code).toBe('CATEGORY_NOT_FOUND');
+  it('rechaza una categoría inexistente', () => {
+    expect(checkSameRace('sprint', undefined).code).toBe('CATEGORY_NOT_FOUND');
   });
 });

@@ -6,7 +6,7 @@ import Screen from '../../components/ui/Screen.jsx';
 import TopBar from '../../components/ui/TopBar.jsx';
 import NotFound from '../events/NotFound.jsx';
 
-/** Administración de un evento, provisional hasta el paso 11. Solo para el admin. */
+/** Administración de un evento, provisional hasta el paso 7. Solo para developers. */
 export default function AdminPlaceholderPage() {
   usePhase(null);
   const { eventId } = useParams();
@@ -14,7 +14,7 @@ export default function AdminPlaceholderPage() {
   const navigate = useNavigate();
   const event = useEvent(eventId);
 
-  if (user.globalRole !== 'admin') return <Navigate to="/eventos" replace />;
+  if (user.globalRole !== 'developer') return <Navigate to="/eventos" replace />;
   if (event === undefined) return null;
   if (!event) return <NotFound message="Este evento ya no existe." />;
 
@@ -29,7 +29,7 @@ export default function AdminPlaceholderPage() {
       <EmptyState className="mt-2">
         Aquí vas a configurar distancias, categorías, participantes y jueces.
         <br />
-        La administración llega en el paso 11.
+        La administración llega en el paso 7.
       </EmptyState>
     </Screen>
   );

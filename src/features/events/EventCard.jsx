@@ -9,8 +9,10 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
 /**
  * Tarjeta de un evento en "Tus eventos".
- * - Como juez: se toca para entrar (solo el día del evento o después).
- * - Como admin: botón "Administrar".
+ * - Como juez (o developer con "Ver como"): se toca para entrar (solo el día del evento o
+ *   después).
+ * - Como developer: además, botón "Administrar".
+ * - Los eventos de prueba llevan la etiqueta "PRUEBA".
  *
  * @param {object} props
  * @param {import('../../data/repo/events.js').HomeEvent} props.item
@@ -33,7 +35,10 @@ export default function EventCard({ item, today, onEnter, onAdmin }) {
     <>
       <div className="flex items-center justify-between gap-2">
         <Tag variant={isToday ? 'solid' : 'outline'}>{when}</Tag>
-        <Tag variant="outline">{ROLE_LABELS[role ?? (canAdmin ? 'admin' : 'judge')]}</Tag>
+        <span className="flex items-center gap-1.5">
+          {event.isTest && <Tag variant="outline">PRUEBA</Tag>}
+          <Tag variant="outline">{ROLE_LABELS[role ?? (canAdmin ? 'developer' : 'judge')]}</Tag>
+        </span>
       </div>
       <div>
         <div className="font-display text-xl leading-[1.2] font-semibold">{event.name}</div>

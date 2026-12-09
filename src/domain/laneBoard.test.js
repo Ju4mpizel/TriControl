@@ -2,20 +2,25 @@ import { describe, expect, it } from 'vitest';
 import { laneBoard, matchesSwimmer } from './laneBoard.js';
 
 const a = (registrationId, lane, judgeId) => ({ registrationId, lane, judgeId });
+const SIX = [1, 2, 3, 4, 5, 6];
 
 describe('laneBoard', () => {
   it('sin nadadores: el carril elegido si está libre, si no el primero libre', () => {
     const assignments = [a('x', 1, 'j2')];
-    expect(laneBoard({ assignments, judgeId: 'j1', lanes: 6, chosenLane: 4 }).myLane).toBe(4);
-    expect(laneBoard({ assignments, judgeId: 'j1', lanes: 6, chosenLane: 1 }).myLane).toBe(2);
-    expect(laneBoard({ assignments, judgeId: 'j1', lanes: 6 }).myLane).toBe(2);
+    expect(laneBoard({ assignments, judgeId: 'j1', laneNumbers: SIX, chosenLane: 4 }).myLane).toBe(
+      4,
+    );
+    expect(laneBoard({ assignments, judgeId: 'j1', laneNumbers: SIX, chosenLane: 1 }).myLane).toBe(
+      2,
+    );
+    expect(laneBoard({ assignments, judgeId: 'j1', laneNumbers: SIX }).myLane).toBe(2);
   });
 
   it('con nadadores, manda el carril donde están', () => {
     const board = laneBoard({
       assignments: [a('r1', 3, 'j1'), a('r2', 3, 'j1'), a('x', 1, 'j2')],
       judgeId: 'j1',
-      lanes: 6,
+      laneNumbers: SIX,
       chosenLane: 5,
     });
     expect(board.myLane).toBe(3);
@@ -26,7 +31,7 @@ describe('laneBoard', () => {
     const board = laneBoard({
       assignments: [a('r1', 3, 'j1'), a('x', 1, 'j2'), a('y', 2, 'j3')],
       judgeId: 'j1',
-      lanes: 6,
+      laneNumbers: SIX,
     });
     expect([...board.owners]).toEqual([
       [1, 'j2'],
@@ -40,13 +45,28 @@ describe('laneBoard', () => {
     const board = laneBoard({
       assignments: [a('x', 1, 'j2'), a('y', 2, 'j3')],
       judgeId: 'j1',
-      lanes: 2,
+      laneNumbers: [1, 2],
     });
     expect(board.myLane).toBeNull();
   });
 
+  it('usa solo los carriles habilitados, en su orden', () => {
+    const board = laneBoard({
+      assignments: [a('x', 2, 'j2')],
+      judgeId: 'j1',
+      laneNumbers: [2, 3, 4],
+    });
+    expect(board.myLane).toBe(3);
+    expect(
+      laneBoard({ assignments: [], judgeId: 'j1', laneNumbers: [2, 3, 4], chosenLane: 1 }).myLane,
+    ).toBe(2);
+  });
+
   it('ignora un carril elegido que la piscina no tiene', () => {
-    expect(laneBoard({ assignments: [], judgeId: 'j1', lanes: 4, chosenLane: 6 }).myLane).toBe(1);
+    expect(
+      laneBoard({ assignments: [], judgeId: 'j1', laneNumbers: [1, 2, 3, 4], chosenLane: 6 })
+        .myLane,
+    ).toBe(1);
   });
 });
 

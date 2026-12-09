@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { Navigate, useNavigate, useOutletContext, useParams } from 'react-router';
 import { Flag, Timer, Trophy, Users, Waves } from 'lucide-react';
-import { useEvent, useMyRole } from '../../data/repo/events.js';
-import { useRace, useRaces } from '../../data/repo/waves.js';
+import { useEvent } from '../../data/repo/events.js';
+import { useRace, useRaces } from '../../data/repo/races.js';
+import { useEventRole } from '../../app/useEventRole.js';
 import { useSessionStore } from '../../app/useSessionStore.js';
 import { usePhase } from '../../app/usePhase.js';
 import EmptyState from '../../components/ui/EmptyState.jsx';
@@ -16,10 +17,10 @@ import LanePage from './LanePage.jsx';
 /** Pestañas de natación; las provisionales dicen en qué paso de PLAN.md llegan. */
 const SCREENS = {
   carril: { title: 'Mi carril' },
-  largada: { title: 'Largada', step: 6, text: 'Aquí das la largada y la detienes si hace falta.' },
-  cronometro: { title: 'Cronómetro', step: 7, text: 'Aquí cuentas los largos de tu carril.' },
-  podio: { title: 'Podio', step: 8, text: 'Aquí ves los puestos por categoría.' },
-  participantes: { title: 'Participantes', step: 9, text: 'Aquí buscas a cualquier nadador.' },
+  largada: { title: 'Largada', step: 8, text: 'Aquí das la largada y la detienes si hace falta.' },
+  cronometro: { title: 'Cronómetro', step: 8, text: 'Aquí cuentas los largos de tu carril.' },
+  podio: { title: 'Podio', step: 11, text: 'Aquí ves los puestos por categoría.' },
+  participantes: { title: 'Participantes', step: 12, text: 'Aquí buscas a cualquier nadador.' },
 };
 
 const TABS = [
@@ -33,7 +34,7 @@ const TABS = [
 /**
  * Natación de una distancia con sus pestañas. Mi carril ya funciona; las demás dicen en qué
  * paso llegan. Todos entran por Carril; el llamado de lista se suma al flujo del juez principal en el
- * paso 10.
+ * paso 13.
  */
 export default function SwimShellPage() {
   usePhase('swim');
@@ -43,7 +44,7 @@ export default function SwimShellPage() {
   const race = useRace(raceId);
   const event = useEvent(race?.eventId);
   const races = useRaces(race?.eventId);
-  const role = useMyRole(race?.eventId, user.id);
+  const role = useEventRole(race?.eventId, user);
   const selectRace = useSessionStore((s) => s.selectRace);
 
   useEffect(() => {

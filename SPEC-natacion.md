@@ -106,7 +106,7 @@ El rol de admin se separará del developer más adelante (ver `IDEAS.md`). Hacer
 
 **Ver como:** el developer elige Juez principal, Juez o Participante (y, en ese caso, a qué participante mirar) y la app se ve y se comporta **exactamente** como para ese rol. Se guarda en la sesión del dispositivo.
 
-**Seguridad:** RLS en todas las tablas. La app usa solo la clave `anon` (`VITE_SUPABASE_ANON_KEY`); la `service_role` nunca entra al código ni al repositorio. Un user sin rol en un evento solo puede leer los eventos publicados (los de prueba, solo si participa) y nada de sus tiempos fuera de lo que muestra la vista del participante.
+**Seguridad:** RLS en todas las tablas. La app usa solo la publishable key (`sb_publishable_...`, en `VITE_SUPABASE_PUBLISHABLE_KEY`); la secret key (`sb_secret_...`) nunca entra al código ni al repositorio. Un user sin rol en un evento solo puede leer los eventos publicados (los de prueba, solo si participa) y nada de sus tiempos fuera de lo que muestra la vista del participante.
 
 ## 4. Modelo de datos
 
@@ -238,16 +238,16 @@ El admin mínimo (paso 7) cubre: crear, editar y borrar evento con el formulario
 
 **J1 · Login** (igual a la demo)
 - [x] Ícono de triatlón (`docs/demo/tri.png`) en la esquina superior derecha, logo y nombre TriControl, círculos decorativos abajo.
-- [ ] Campos de correo y contraseña y botón "Ingresar", con Supabase Auth. Errores claros (correo o contraseña incorrectos, sin conexión).
-- [ ] "Crear cuenta" con nombre, correo y contraseña. Toda cuenta nueva es `user`.
+- [x] Campos de correo y contraseña y botón "Ingresar", con Supabase Auth. Errores claros (correo o contraseña incorrectos, sin conexión).
+- [x] "Crear cuenta" con nombre, correo y contraseña. Toda cuenta nueva es `user`.
 - [x] La sesión se guarda en el dispositivo; al reabrir la app entra directo a J2 (o P1 si no es juez ni developer).
-- [ ] Sin cuentas de prueba ni panel "Datos de prueba" (eran de la versión local).
+- [x] Sin cuentas de prueba ni panel "Datos de prueba" (eran de la versión local).
 
 **J2 · Mis eventos**
 - [x] "Hola, [nombre]" y botón para cerrar sesión.
 - [x] "Tus eventos": tarjetas con fecha, nombre, lugar y etiqueta de rol ("Juez" o "Juez principal"). Agrupadas en Hoy, Próximos y Anteriores.
-- [ ] Los eventos de prueba llevan la etiqueta "PRUEBA".
-- [ ] Developer: ve todos los eventos y el selector "Ver como" (Juez principal, Juez, Participante).
+- [x] Los eventos de prueba llevan la etiqueta "PRUEBA".
+- [x] Developer: ve todos los eventos y el selector "Ver como" (Juez principal, Juez, Participante).
 - [x] **Siempre se muestra** (no se salta aunque haya un solo evento).
 - [ ] Si es developer, botón "Administrar" que lleva a A1.
 
@@ -272,7 +272,7 @@ El admin mínimo (paso 7) cubre: crear, editar y borrar evento con el formulario
 - [x] Cuando la natación ya largó, el carril queda bloqueado.
 
 **J5 (nota del modelo v2):**
-- [ ] El selector muestra solo los **carriles habilitados** de la distancia (`laneNumbers`, ej. 2 a 7), no 1..N.
+- [x] El selector muestra solo los **carriles habilitados** de la distancia (`laneNumbers`, ej. 2 a 7), no 1..N.
 
 **J6 · Largada** (solo juez principal)
 - [ ] Estado de cada carril (n/máx, juez) y aviso de nadadores sin carril y de presentes sin asignar.

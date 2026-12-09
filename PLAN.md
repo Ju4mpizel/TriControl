@@ -19,7 +19,7 @@ Para abrir la demo de referencia: `pnpm dlx serve docs/demo`.
 | 3 | Lógica de tiempos | ✅ Hecho |
 | 4 | Login, eventos, etapa y distancia (J1, J2, J3) | ✅ Hecho |
 | 5 | Mi carril con gorros (J5) | ✅ Hecho |
-| 6 | Supabase: base, login real y roles | ⬜ Pendiente |
+| 6 | Supabase: base, login real y roles | ✅ Hecho |
 | 7 | Admin mínimo y eventos de prueba | ⬜ Pendiente |
 | 8 | Largada y cronómetro sobre Supabase (J6, J7) | ⬜ Pendiente |
 | 9 | Vista del participante (P1–P3) | ⬜ Pendiente |
@@ -119,12 +119,12 @@ Luego abre Claude Code en esa carpeta.
 
 ## Paso 6 · Supabase: base, login real y roles
 
-**Antes (lo haces tú):** crea el proyecto en Supabase, copia la URL y la clave `anon` en `.env.local` (y en las variables de entorno de Vercel). Nunca la `service_role`.
+**Antes (lo haces tú):** crea el proyecto en Supabase, copia la URL y la publishable key (`sb_publishable_...`) en `.env.local` (y en las variables de entorno de Vercel). Nunca la secret key (`sb_secret_...`).
 
 **Vas a ver:** las mismas pantallas de hoy, pero con login real (correo y contraseña, con "Crear cuenta"), sin cuentas de prueba ni panel "Datos de prueba". Lo que toca un juez en un celular aparece en el otro al instante. Si eres developer, ves todos los eventos y un selector **"Ver como"** (Juez principal / Juez / Participante) para usar la app como cada rol.
 
 **Mensaje:**
-> Paso 6: Supabase según las secciones 3 y 4 del SPEC. Agrega `@supabase/supabase-js` (explica por qué) y `src/data/supabase.js` con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (crea `.env.example`; nunca la `service_role`).
+> Paso 6: Supabase según las secciones 3 y 4 del SPEC. Agrega `@supabase/supabase-js` (explica por qué) y `src/data/supabase.js` con `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (crea `.env.example`; nunca la secret key).
 > - Migraciones en `supabase/migrations/` exactamente con el modelo de `docs/DATABASE.md` (v2): todas sus tablas (incluidas `swim_checkpoints` y `checkpoint_assignments`, aunque se usen en el paso 10), restricciones, triggers (perfil al registrarse; carril con un solo juez, habilitado y sin pasar `max_per_lane`), `server_now()` y Realtime. Columnas en snake_case; el repo traduce a camelCase.
 > - **Sin `waves`:** adapta `domain/` y los repos para que carriles y tiempos cuelguen de `raceId`, el estado de la largada y el intento se calculen de los `timingEvents`, y Mi carril use `laneNumbers`. Los tests del dominio se ajustan sin perder casos.
 > - RLS en todas las tablas: el developer puede todo; el staff lee su evento y escribe lo que su rol permite; un user lee los eventos publicados (los de prueba solo si participa). Escribe tests de las políticas o un script que las pruebe.
