@@ -114,7 +114,7 @@ El rol de admin se separará del developer más adelante (ver `IDEAS.md`). Hacer
 
 - Vive en Supabase (Postgres, migraciones en `supabase/migrations/`) en snake_case; el repo traduce a camelCase y las pantallas solo ven el repo.
 - Dexie queda como **bandeja de salida**: los `timingEvents` se guardan primero en el celular y se suben con upsert por `id`.
-- Tablas: `profiles`, `events` (con `isTest` y `maxParticipants`), `races`, `swimCheckpoints`, `categories`, `eventStaff`, `participants` (con `userId` y `email`), `registrations`, `laneAssignments`, `checkpointAssignments` y `timingEvents` (con `receivedAt`).
+- Tablas: `profiles`, `events` (con `isTest` y `maxParticipants`), `races`, `swimCheckpoints`, `categories`, `eventStaff`, `participants` (con `userId`, `email` y `club` opcionales), `registrations`, `laneAssignments`, `checkpointAssignments` y `timingEvents` (con `receivedAt`).
 - **No hay tabla `waves`.** Cada distancia tiene una sola largada. `laneAssignments` y `timingEvents` llevan `raceId`. El estado de la largada (sin largar, cuenta regresiva, en curso, detenida, terminada) y el intento actual **se calculan** de los `timingEvents`; no se guardan.
 - **Toda la configuración de natación vive en `races`:**
 
@@ -228,7 +228,7 @@ El admin mínimo (paso 7) cubre: crear, editar y borrar evento con el formulario
 
 **A4 · Participantes**
 - [ ] Lista con buscador por dorsal o nombre y filtros por distancia (si hay más de una), categoría y estado.
-- [ ] Alta manual: nombre, apellido, dorsal, género, año de nacimiento, distancia (si hay más de una), categoría (sugerida con `categoryFor`) y, opcional, el correo de su cuenta para vincularla.
+- [ ] Alta manual: nombre, apellido, dorsal, género, año de nacimiento, club (opcional), distancia (si hay más de una), categoría (sugerida con `categoryFor`) y, opcional, el correo de su cuenta para vincularla.
 - [ ] Importar CSV (`dorsal,nombre,apellido,distancia,categoria,genero,club`; `distancia` se puede omitir si hay una sola). Vista previa con errores por fila (dorsal repetido, distancia o categoría inexistente, categoría de otra distancia) antes de confirmar.
 
 **A5 · Jueces**

@@ -94,6 +94,7 @@ erDiagram
     text last_name
     text gender
     int birth_year
+    text club
     text email
   }
   registrations {
@@ -150,7 +151,7 @@ erDiagram
 | `swim_checkpoints` | Puntos de control en aguas abiertas (boyas) | Ordenados por `position`, con metros desde la largada. El que tiene `is_exit = true` es la salida del agua. Solo para `swim_type = 'open_water'`. |
 | `categories` | Grupos por género y edad dentro de una distancia | Para el puesto "en tu categoría" y los filtros del podio. |
 | `event_staff` | Jueces del evento | `role`: `head_judge` o `judge`. Único por (`event_id`, `user_id`). |
-| `participants` | La persona que compite | `user_id` opcional: si se vincula a una cuenta, ve su dashboard. Una misma persona participa en muchos eventos. |
+| `participants` | La persona que compite | `user_id` opcional: si se vincula a una cuenta, ve su dashboard. `club` opcional (texto). Una misma persona participa en muchos eventos. |
 | `registrations` | La inscripción de un participante en una distancia | Dorsal único por evento, gorro elegido por el juez (`cap_color`, opcional) y estado. |
 | `lane_assignments` | Piscina: quién nada en qué carril y con qué juez | Un nadador en un solo carril por distancia. |
 | `checkpoint_assignments` | Aguas abiertas: qué juez está en cada boya | Un punto puede tener uno o varios jueces. |
