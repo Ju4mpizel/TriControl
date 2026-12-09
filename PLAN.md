@@ -23,12 +23,13 @@ Para abrir la demo de referencia: `pnpm dlx serve docs/demo`.
 | 7 | Admin mínimo y eventos de prueba | ⬜ Pendiente |
 | 8 | Largada y cronómetro sobre Supabase (J6, J7) | ⬜ Pendiente |
 | 9 | Vista del participante (P1–P3) | ⬜ Pendiente |
-| — | **Hito: prueba real con Cris** | ⬜ Pendiente |
-| 10 | Podio (J9) | ⬜ Pendiente |
-| 11 | Participantes y ficha (J8) | ⬜ Pendiente |
-| 12 | Llamado de lista (J4) | ⬜ Pendiente |
-| 13 | Administración completa (A1–A5) | ⬜ Pendiente |
-| 14 | Pulido | ⬜ Pendiente |
+| — | **Hito: prueba real con Cris (piscina)** | ⬜ Pendiente |
+| 10 | Cronometraje en aguas abiertas (J5b, J7b) | ⬜ Pendiente |
+| 11 | Podio (J9) | ⬜ Pendiente |
+| 12 | Participantes y ficha (J8) | ⬜ Pendiente |
+| 13 | Llamado de lista (J4) | ⬜ Pendiente |
+| 14 | Administración completa (A1–A5) | ⬜ Pendiente |
+| 15 | Pulido | ⬜ Pendiente |
 
 ---
 
@@ -112,7 +113,7 @@ Luego abre Claude Code en esa carpeta.
 
 ---
 
-> **Cambio de plan (diciembre 2026).** Después del paso 5 la app pasa a **Supabase**: login real, datos compartidos entre celulares y tiempo real. Los roles globales quedan en `developer` y `user`, y la vista del participante se adelanta. Los pasos 1 a 5 quedan como se hicieron; su texto es historia (por ejemplo, el seed local y el "admin" del paso 2).
+> **Cambio de plan (diciembre 2026).** Después del paso 5 la app pasa a **Supabase**: login real, datos compartidos entre celulares y tiempo real. Los roles globales quedan en `developer` y `user`, y la vista del participante se adelanta. Los pasos 1 a 5 quedan como se hicieron; su texto es historia (por ejemplo, el seed local, la tabla `waves` y el "admin" del paso 2). El modelo de datos de referencia es ahora `docs/DATABASE.md` (v2): sin `waves`, toda la configuración de natación en `races` y aguas abiertas con boyas.
 
 ---
 
@@ -124,12 +125,13 @@ Luego abre Claude Code en esa carpeta.
 
 **Mensaje:**
 > Paso 6: Supabase según las secciones 3 y 4 del SPEC. Agrega `@supabase/supabase-js` (explica por qué) y `src/data/supabase.js` con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (crea `.env.example`; nunca la `service_role`).
-> - Migraciones en `supabase/migrations/` con el mismo modelo que Dexie: `profiles` (ligado a `auth.users`, con `globalRole` `developer` | `user`, `user` por defecto), `events` (con `isTest`), `eventStaff`, `races`, `categories`, `waves`, `participants` (con `email` y `userId` opcionales), `registrations`, `laneAssignments` y `timingEvents`. Columnas en snake_case; el repo traduce a camelCase. Las restricciones del SPEC también en la base (dorsal único por evento, un carril por nadador por largada, un carril por juez).
+> - Migraciones en `supabase/migrations/` exactamente con el modelo de `docs/DATABASE.md` (v2): todas sus tablas (incluidas `swim_checkpoints` y `checkpoint_assignments`, aunque se usen en el paso 10), restricciones, triggers (perfil al registrarse; carril con un solo juez, habilitado y sin pasar `max_per_lane`), `server_now()` y Realtime. Columnas en snake_case; el repo traduce a camelCase.
+> - **Sin `waves`:** adapta `domain/` y los repos para que carriles y tiempos cuelguen de `raceId`, el estado de la largada y el intento se calculen de los `timingEvents`, y Mi carril use `laneNumbers`. Los tests del dominio se ajustan sin perder casos.
 > - RLS en todas las tablas: el developer puede todo; el staff lee su evento y escribe lo que su rol permite; un user lee los eventos publicados (los de prueba solo si participa). Escribe tests de las políticas o un script que las pruebe.
 > - Auth con correo y contraseña. El login (J1) mantiene su aspecto; se quitan las cuentas de prueba y el panel "Datos de prueba".
-> - Los repos de eventos, distancias, largadas, categorías, inscripciones, staff y carriles pasan a Supabase, con Realtime para que los hooks se actualicen solos. Mantén el contrato de los hooks (`undefined` cargando, `null` si no existe): **las pantallas no cambian**. `timingEvents` sigue en Dexie hasta el paso 8.
+> - Los repos de eventos, distancias, categorías, inscripciones, staff y carriles pasan a Supabase, con Realtime para que los hooks se actualicen solos. Mantén el contrato de los hooks (`undefined` cargando, `null` si no existe): **las pantallas no cambian**. `timingEvents` sigue en Dexie hasta el paso 8.
 > - Developer: ve todos los eventos sin estar asignado y tiene el selector "Ver como" (Juez principal, Juez; Participante aparece como "Próximamente" hasta el paso 9), guardado en la sesión.
-> - El seed local se va. Para poder probar ya, un botón de developer **"Crear evento de prueba"** que crea en Supabase un evento como el Triatlón Departamental (una distancia Sprint, 25 nadadores, `isTest: true`, tú como juez principal). El paso 7 le suma lo demás.
+> - El seed local se va. Para poder probar ya, un botón de developer **"Crear evento de prueba"** que crea en Supabase un evento como el Triatlón Departamental (una distancia Sprint en piscina de 50 m con carriles 1 a 6, 25 nadadores, `isTest: true`, tú como juez principal). El paso 7 le suma lo demás.
 > Explícame primero en 5 líneas qué voy a ver y qué tienes que pedirme (URL, clave, cuentas).
 
 **Comprobar:** crea dos cuentas; hazte developer desde el panel de Supabase; crea el evento de prueba; asigna a la otra cuenta como juez; con dos navegadores, cada uno toma su carril y ve el del otro bloqueado al instante. Una cuenta `user` sin asignación no ve nada que no deba (pruébalo también contra la API).
@@ -139,15 +141,14 @@ Luego abre Claude Code en esa carpeta.
 
 ## Paso 7 · Admin mínimo y eventos de prueba (solo developer)
 
-**Vas a ver:** el developer arma un evento real en un par de minutos: nombre, fecha y lugar; una distancia con modalidad, piscina y carriles; participantes a mano y jueces. Los eventos de prueba llevan la etiqueta "PRUEBA" y un botón "Reiniciar tiempos".
+**Vas a ver:** el developer arma un evento real en un par de minutos con un solo formulario: el evento (nombre, fecha, lugar, cupo, modalidad, prueba), el cuadro azul de Natación (piscina o aguas abiertas) y los cuadros de Ciclismo y Running en "Próximamente"; después, participantes a mano y jueces. Los eventos de prueba llevan la etiqueta "PRUEBA" y un botón "Reiniciar tiempos".
 
 **Mensaje:**
-> Paso 7: admin mínimo, solo para developer, con el estilo de la app (la versión completa A1–A5 es el paso 13).
-> - Crear, editar y borrar evento (nombre, fecha, lugar, `isTest`). Borrar pide confirmación en un Sheet y no se permite si ya tiene tiempos registrados que no sean de prueba.
-> - Una distancia por evento: modalidad (rellena las distancias por defecto de `domain/modalities.js`), largo de piscina, carriles y máximo por carril, con "750 m = 15 largos" en vivo y error de `checkDistance`. La largada se crea sola.
+> Paso 7: admin mínimo, solo para developer, con el estilo de la app (la versión completa A1–A5 es el paso 14).
+> - Crear, editar y borrar evento con el formulario A2 del SPEC: parte de evento (nombre, fecha, lugar, cupo máximo, modalidad que rellena las distancias por defecto de `domain/modalities.js`, prueba) y cuadro azul "Natación": distancia; Piscina o Aguas abiertas; en piscina, largo con largos calculados en vivo y error de `checkDistance`, carriles habilitados (ej. 2 a 7) y máximo por carril; en aguas abiertas, sin carriles y con vueltas al circuito y puntos de control (boyas con nombre, orden y metros; el último es la salida); común: hora de largada, cuenta regresiva y aviso de doble toque. Debajo, cuadros amarillo (Ciclismo) y verde (Running) con sus distancias y "Próximamente". Borrar pide confirmación en un Sheet y no se permite si ya tiene tiempos que no sean de prueba.
 > - Participantes a mano: nombre, apellido, dorsal, género, año de nacimiento y, opcional, el correo de su cuenta para vincularlo (`userId`; si la cuenta se crea después, se vincula al iniciar sesión por primera vez con ese correo). La categoría se sugiere con `categoryFor`.
 > - Asignar jueces y juez principal por correo.
-> - `isTest`: etiqueta "PRUEBA" en las tarjetas; esos eventos solo los ven developers y quienes participan (juez o participante). Botón "Reiniciar tiempos" con confirmación: anula (`voided`, con motivo, quién y cuándo) todos los `timingEvents` del evento y devuelve las largadas a idle. Nada se borra.
+> - `isTest`: etiqueta "PRUEBA" en las tarjetas; esos eventos solo los ven developers y quienes participan (juez o participante). Botón "Reiniciar tiempos" con confirmación: anula (`voided`, con motivo, quién y cuándo) todos los `timingEvents` del evento y la natación vuelve a "sin largar". Nada se borra.
 > - "Crear evento de prueba" (del paso 6) pasa a esta sección.
 > Explícame primero en 5 líneas.
 
@@ -161,7 +162,7 @@ Luego abre Claude Code en esa carpeta.
 **Vas a ver:** la pestaña Largada del juez principal (cuenta regresiva, detener, reanudar, reiniciar) y la del Cronómetro de cada juez (reloj con olas, `+1` por largo, Salida, Abandonó, Deshacer, "Terminaron natación"), todo sincronizado entre celulares y funcionando sin señal, con un indicador de registros pendientes de subir.
 
 **Mensaje:**
-> Paso 8: J6 · Largada y J7 · Cronómetro, como las pestañas de la demo y las secciones J6 y J7 del SPEC (son los antiguos pasos 6 y 7, sin cambios de comportamiento).
+> Paso 8: J6 · Largada y J7 · Cronómetro (piscina), como las pestañas de la demo y las secciones J6 y J7 del SPEC (son los antiguos pasos 6 y 7, sin cambios de comportamiento; el aviso de doble toque usa `minSplitSeconds`).
 > - Cada toque se guarda **primero en Dexie** (bandeja de salida) y se sube a Supabase con upsert por `id`; reintentos al volver la señal; indicador discreto "n pendientes".
 > - La largada y los toques de los demás jueces llegan por Realtime y se fusionan con los locales.
 > - Corrección de reloj: un RPC `server_now()` devuelve la hora del servidor; `lib/clock.js` calcula el desfase y `now()` lo aplica. Los cálculos siguen en `domain/` (paso 3).
@@ -176,14 +177,14 @@ Luego abre Claude Code en esa carpeta.
 
 ## Paso 9 · Vista del participante
 
-**Vas a ver:** un participante entra con su cuenta, ve todas las triatlones (las suyas con "Participaste"), elige Natación y ve su dashboard: tiempo, puestos, ritmo, un gráfico de sus largos y la comparación con el evento, actualizándose en vivo mientras nada.
+**Vas a ver:** un participante entra con su cuenta, ve todas las triatlones (las suyas con "Participaste"), elige Natación y ve su dashboard: tiempo, puestos, percentil, ritmo y split, gráficos de sus largos y de la distribución del evento, su historia y consejos, actualizándose en vivo mientras nada.
 
 **Mensaje:**
 > Paso 9: vista del participante (P1–P3 del SPEC), con el estilo de TriControl.
 > - P1 · Triatlones: todas las triatlones (las de prueba solo si participa), agrupadas por día, con la etiqueta "Participaste" en las suyas.
 > - P2 · Etapa: Natación habilitada; Ciclismo y Running "Próximamente".
-> - P3 · Mi natación: cifras grandes (tiempo total, puesto general y en su categoría, ritmo /100 m); gráfico de barras de sus largos con el más rápido resaltado y una línea de promedio; tarjetas de promedio por largo, más rápido, más lento y regularidad (desviación entre largos); comparación con el promedio del evento y con el 1.º; tabla de largos con parcial y acumulado. En tiempo real. Si no participó: "No participaste en esta triatlón".
-> - Gráficos con SVG propio y Motion, sin librerías de gráficos. Los cálculos nuevos (promedio, regularidad, comparación) van en `domain/` con tests de horas fijas.
+> - P3 · Mi natación, con todo lo de la sección P3 del SPEC: cifras grandes (tiempo, puestos general y en categoría, ritmo /100 m, percentil "más rápido que el X%"); barras de sus largos con el más rápido resaltado y línea de promedio; promedio, más rápido, más lento y regularidad; ritmo por mitades (split negativo o positivo); comparación con el promedio del evento, el de su categoría y el 1.º; distribución de tiempos del evento con su posición; tabla de largos con parcial y acumulado; historia en triatlones anteriores de la misma distancia y tipo (récord personal con aviso, evolución, mejora contra la anterior); consejos automáticos por reglas (caída de ritmo, largo atípico, regularidad, tramo más lento en aguas abiertas). En tiempo real. Si no participó: "No participaste en esta triatlón".
+> - Gráficos con SVG propio y Motion, sin librerías de gráficos. Todos los cálculos (percentil, regularidad, mitades, comparaciones, distribución, historia y reglas de consejos) van en `domain/` con tests de horas fijas.
 > - En "Ver como" del developer se habilita Participante (elige a qué participante mirar).
 > Explícame primero en 5 líneas.
 
@@ -192,60 +193,72 @@ Luego abre Claude Code en esa carpeta.
 
 ---
 
-## Hito · Prueba real con Cris
+## Hito · Prueba real con Cris (en piscina)
 
 Con los pasos 6 a 9: un evento real (o de prueba) en piscina, con jueces en sus celulares y nadadores mirando su dashboard. Anota lo que falle o sobre en `IDEAS.md` y en la sección 9 del SPEC antes de seguir.
 
 ---
 
-## Paso 10 · Podio (J9)
+## Paso 10 · Cronometraje en aguas abiertas (J5b, J7b)
+
+**Vas a ver:** en un evento de aguas abiertas, cada juez elige su boya y registra con un teclado numérico grande los dorsales que pasan; los tiempos por tramo aparecen en la ficha, el podio y el dashboard del participante.
+
+**Mensaje:**
+> Paso 10: aguas abiertas según J5b y J7b del SPEC y `docs/DATABASE.md`. J5b · Mi boya: lista de puntos de control y elegir el propio (`checkpointAssignments`, varios jueces por punto). J7b · Registro de dorsales: reloj arriba, teclado numérico grande, cada dorsal confirmado registra un `CHECKPOINT` con boya y vuelta (en la salida y última vuelta, `SWIM_EXIT`), por la misma bandeja de salida del paso 8; lista de los últimos pasos con Deshacer; avisos de dorsal inexistente, repetido o tramo más corto que `minSplitSeconds`; contador "x de n pasaron". En `domain/`, tiempos por tramo y vuelta con pausas, con tests. El dashboard del participante muestra tramos en lugar de largos y el consejo del tramo más lento. La Largada (J6) es la misma. Explícame primero en 5 líneas.
+
+**Comprobar:** evento de prueba de aguas abiertas con 2 vueltas y 3 boyas; tres jueces en tres navegadores registran 6 dorsales; los tramos cuadran con un cronómetro de mano.
+**Commit:** `feat: cronometraje en aguas abiertas con boyas y teclado de dorsales`
+
+---
+
+## Paso 11 · Podio (J9)
 
 **Vas a ver:** el podio de un evento como en la demo: mini navbar de distancias (solo si hay 2 o más), filtro de categoría (Todas, Damas, Varones o grupo de edad), cuatro secciones desplegables (Natación funcionando; Ciclismo, Running y Oficial en "Próximamente"), que se reordena solo en vivo, y un botón para exportar CSV.
 
 **Mensaje:**
-> Paso 10: J9 · Podio como la demo y la sección J9 del SPEC. Siempre de un solo evento. Mini navbar arriba para cambiar de distancia, solo con 2 o más distancias; por defecto, la que está controlando el juez. Filtro de categoría: Todas, por género o por grupo de edad, recalculando puestos dentro del filtro (`rankRace` de `domain/ranking.js`). Cuatro secciones desplegables: Natación, Ciclismo, Running y Oficial; cada una muestra el top 3 en bloques (2-1-3) y, desplegada, la lista completa numerada con tiempo y diferencia con el primero; solo Natación funciona y las demás dicen "Próximamente". "Recién salió del agua", columnas que suben al entrar, reordenamiento animado con `layout` y Exportar CSV con las columnas del SPEC (incluida `distancia`). Pruébalo con un evento de una distancia y otro de dos. Explícame primero en 5 líneas.
+> Paso 11: J9 · Podio como la demo y la sección J9 del SPEC. Siempre de un solo evento. Mini navbar arriba para cambiar de distancia, solo con 2 o más distancias; por defecto, la que está controlando el juez. Filtro de categoría: Todas, por género o por grupo de edad, recalculando puestos dentro del filtro (`rankRace` de `domain/ranking.js`). Cuatro secciones desplegables: Natación, Ciclismo, Running y Oficial; cada una muestra el top 3 en bloques (2-1-3) y, desplegada, la lista completa numerada con tiempo y diferencia con el primero; solo Natación funciona y las demás dicen "Próximamente". "Recién salió del agua", columnas que suben al entrar, reordenamiento animado con `layout` y Exportar CSV con las columnas del SPEC (incluida `distancia`). Pruébalo con un evento de una distancia y otro de dos. Explícame primero en 5 líneas.
 
 **Commit:** `feat: podio en vivo y exportación CSV`
 
 ---
 
-## Paso 11 · Participantes y ficha (J8)
+## Paso 12 · Participantes y ficha (J8)
 
 **Vas a ver:** la lista de todos los nadadores con filtros; al tocar uno, su ficha con cada largo, el más rápido marcado, total, ritmo, puesto e historial. El juez principal puede corregir.
 
 **Mensaje:**
-> Paso 11: J8 · Participantes y ficha según el SPEC. Correcciones solo para el juez principal, en un Sheet, guardadas como CORRECTION (por la misma bandeja de salida del paso 8); el historial muestra los registros anulados tachados. Explícame primero en 5 líneas.
+> Paso 12: J8 · Participantes y ficha según el SPEC. Correcciones solo para el juez principal, en un Sheet, guardadas como CORRECTION (por la misma bandeja de salida del paso 8); el historial muestra los registros anulados tachados. Explícame primero en 5 líneas.
 
 **Commit:** `feat: lista de participantes, ficha y correcciones`
 
 ---
 
-## Paso 12 · Llamado de lista (J4)
+## Paso 13 · Llamado de lista (J4)
 
 **Vas a ver:** antes de Mi carril, el juez principal marca presentes con un toque y un contador "18 de 21".
 
 **Mensaje:**
-> Paso 12: J4 · Llamado de lista según el SPEC. Ahora el juez principal pasa por J4 después de elegir la distancia (hasta este paso entra a Carril como todos). Los ausentes no aparecen en Mi carril y pasan a DNS al largar. Largada avisa si hay presentes sin carril. Explícame primero en 5 líneas.
+> Paso 13: J4 · Llamado de lista según el SPEC. Ahora el juez principal pasa por J4 después de elegir la distancia (hasta este paso entra a Carril como todos; en aguas abiertas, a Mi boya). Los ausentes no aparecen en Mi carril y pasan a DNS al largar. Largada avisa si hay presentes sin carril. Explícame primero en 5 líneas.
 
 **Commit:** `feat: llamado de lista`
 
 ---
 
-## Paso 13 · Administración completa (A1–A5)
+## Paso 14 · Administración completa (A1–A5)
 
-**Vas a ver:** sobre el admin mínimo del paso 7: varias distancias por evento, categorías por género y edad, hora de largada y cuenta regresiva, importar participantes por CSV y la lista completa de eventos.
+**Vas a ver:** sobre el admin mínimo del paso 7: categorías por género y edad, varias distancias por evento si hiciera falta, importar participantes por CSV y la lista completa de eventos.
 
 **Mensaje:**
-> Paso 13: pantallas A1 a A5 del SPEC, ampliando el admin del paso 7 (sigue siendo solo para developer). A2 · Distancias y categorías: varias distancias por evento, modalidad con distancias por defecto editables, piscina con validación `checkDistance` y largos en vivo, y dentro de cada distancia sus categorías (nombre, género, rango de edad) y su largada (hora programada y cuenta regresiva). Si el evento tiene una sola distancia, la interfaz no muestra ese nivel. A4: filtros y CSV (`dorsal,nombre,apellido,distancia,categoria,genero,club`; `distancia` opcional con una sola), sugiriendo la categoría por género y edad (`categoryFor`), con vista previa y errores por fila antes de confirmar. A5: jueces y juez principal. Explícame primero en 5 líneas.
+> Paso 14: pantallas A1 a A5 del SPEC, ampliando el admin del paso 7 (sigue siendo solo para developer) y su formulario de A2. A1: lista de eventos con estado. A2: categorías dentro de la distancia (nombre, género, rango de edad); si hiciera falta más de una distancia, cada una con su cuadro de natación y sus categorías (con una sola, la interfaz no muestra ese nivel). A4: lista con filtros y CSV (`dorsal,nombre,apellido,distancia,categoria,genero,club`; `distancia` opcional con una sola), sugiriendo la categoría por género y edad (`categoryFor`), con vista previa y errores por fila antes de confirmar, respetando el cupo. A5: jueces y juez principal. Explícame primero en 5 líneas.
 
 **Commit:** `feat: administración completa de eventos, distancias, categorías, participantes y jueces`
 
 ---
 
-## Paso 14 · Pulido
+## Paso 15 · Pulido
 
 **Mensaje:**
-> Paso 14: revisa toda la app contra la demo y el SPEC; ajusta animaciones; Screen Wake Lock durante la carrera; divide el JavaScript por rutas (lazy); prueba la PWA instalada sin conexión con `pnpm preview` (incluida la bandeja de salida). Hazme una lista de lo que falte de la sección 7 del SPEC.
+> Paso 15: revisa toda la app contra la demo y el SPEC; ajusta animaciones; Screen Wake Lock durante la carrera; divide el JavaScript por rutas (lazy); prueba la PWA instalada sin conexión con `pnpm preview` (incluida la bandeja de salida). Hazme una lista de lo que falte de la sección 7 del SPEC.
 
 **Después:** simulacro completo en una piscina con jueces y nadadores reales.
 **Commit:** `chore: pulido general y prueba sin conexión`

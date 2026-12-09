@@ -4,7 +4,7 @@ App para que los jueces de un triatlón cronometren a los competidores desde sus
 
 ## Antes de cualquier tarea
 
-1. Lee `SPEC-natacion.md` (qué construir) y `PLAN.md` (en qué orden).
+1. Lee `SPEC-natacion.md` (qué construir), `PLAN.md` (en qué orden) y `docs/DATABASE.md` (el modelo de datos).
 2. Abre la demo `docs/demo/index.html` (`pnpm dlx serve docs/demo`). **Es la referencia visual y de flujo de toda la app.** Las pantallas deben verse y comportarse como ella, salvo que el SPEC diga otra cosa.
 3. **Antes de programar un paso, describe en 5 líneas qué verá el usuario en pantalla al terminarlo y espera su aprobación.**
 4. Haz un paso a la vez. No adelantes pantallas de pasos siguientes.
@@ -48,6 +48,7 @@ Un paso está terminado cuando `pnpm lint`, `pnpm test` y `pnpm build` pasan sin
 PLAN.md                 orden de construcción, prompts y tabla de estado
 IDEAS.md                ideas fuera del SPEC, para decidir más adelante
 docs/
+├─ DATABASE.md          modelo de datos v2 (Supabase): tablas, RLS, Realtime
 └─ demo/                demo HTML de referencia (no se modifica)
 supabase/
 └─ migrations/          esquema SQL, RLS, triggers y RPC (server_now)
